@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 class ChipWidget extends StatelessWidget {
   final String label;
@@ -55,9 +55,7 @@ class ChipWidget extends StatelessWidget {
         child: Center(
           child: Text(
             label,
-            style: GoogleFonts.inter(
-              fontSize: 13.sp,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            style: (isSelected ? AppTextStyles.captionBold : AppTextStyles.caption).copyWith(
               color: isSelected ? Colors.white : AppColors.textSecondary,
             ),
           ),

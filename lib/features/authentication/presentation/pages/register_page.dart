@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/location_utils.dart';
 import '../bloc/auth_bloc.dart';
 
@@ -14,10 +17,10 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
-  final _firstNameController = TextEditingController(text: 'Kunal');
-  final _lastNameController = TextEditingController(text: 'Shah');
-  final _phoneController = TextEditingController(text: '+91 99887 76655');
-  final _emailController = TextEditingController(text: 'kunal@credstory.com');
+  final _firstNameController = TextEditingController(text: 'Shaik');
+  final _lastNameController = TextEditingController(text: 'Shareef');
+  final _phoneController = TextEditingController(text: '8106384830');
+  final _emailController = TextEditingController(text: 'shareefshaik2845@gmail.com');
   final _passwordController = TextEditingController(text: 'secret123');
   final _confirmPasswordController = TextEditingController(text: 'secret123');
   final _cityController = TextEditingController(text: 'Hyderabad');
@@ -34,7 +37,6 @@ class _RegisterPageState extends State<RegisterPage> {
     'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&h=150&q=80',
     'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&h=150&q=80',
     'https://images.unsplash.com/photo-1599566150163-29194dcaad36?auto=format&fit=crop&w=150&h=150&q=80',
-    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=150&h=150&q=80',
   ];
   int _avatarIndex = 0;
 
@@ -55,7 +57,7 @@ class _RegisterPageState extends State<RegisterPage> {
     if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
     if (!_acceptedTerms) {
-      _showError('Kindly accept the licensing terms and provisions to proceed.');
+      _showError('Please accept the terms to continue.');
       return;
     }
     if (_passwordController.text != _confirmPasswordController.text) {
@@ -82,33 +84,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: const Color(0xFFDC2626),
-      ),
-    );
-  }
-
-  InputDecoration _inputDec(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: const Color(0xFF0F172A),
-      contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: const BorderSide(color: Color(0xFF1E293B)),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: const BorderSide(color: Color(0xFF1E293B)),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12.r),
-        borderSide: const BorderSide(color: Color(0xFF6366F1), width: 1.5),
-      ),
-      hintStyle: TextStyle(fontSize: 12.sp, color: const Color(0xFF475569)),
-      counterText: '',
+      SnackBar(content: Text(message), backgroundColor: AppColors.error),
     );
   }
 
@@ -120,401 +96,376 @@ class _RegisterPageState extends State<RegisterPage> {
         if (state.error != null) setState(() => _isSubmitting = false);
       },
       child: Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: const Color(0xFF0F172A),
-        child: Center(
+        backgroundColor: AppColors.background,
+        body: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-            child: Container(
-              constraints: BoxConstraints(maxWidth: 500.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFF020617),
-                borderRadius: BorderRadius.circular(24.r),
-                border: Border.all(color: const Color(0xFF1E293B)),
-              ),
-              child: Form(
-                key: _formKey,
-                child: Padding(
-                  padding: EdgeInsets.all(24.w),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Create VSP User Account',
-                                  style: TextStyle(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                4.verticalSpace,
-                                Text(
-                                  'Complete standard KYC registration parameters.',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    color: const Color(0xFF94A3B8),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: () {
-                              context.read<AuthBloc>().add(const AuthSkipOnboarding());
-                            },
-                            child: Container(
-                              padding: EdgeInsets.all(6.w),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF0F172A),
-                                borderRadius: BorderRadius.circular(50.r),
-                              ),
-                              child: Icon(
-                                Icons.arrow_back_rounded,
-                                size: 14.w,
-                                color: const Color(0xFF94A3B8),
-                              ),
-                            ),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.xxl.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppSpacing.xxl.verticalSpace,
+                GestureDetector(
+                  onTap: () => context.read<AuthBloc>().add(const AuthSkipOnboarding()),
+                  child: Container(
+                    padding: EdgeInsets.all(AppSpacing.sm.w),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Icon(Icons.arrow_back_rounded, size: 18.w, color: AppColors.textPrimary),
+                  ),
+                ),
+                AppSpacing.xxl.verticalSpace,
+                Row(
+                  children: [
+                    Container(
+                      width: 48.w, height: 48.w,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [AppColors.primary, AppColors.primaryLight],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                      20.verticalSpace,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildLabel('First Name'),
-                          ),
-                          12.horizontalSpace,
-                          Expanded(
-                            child: _buildLabel('Last Name'),
-                          ),
-                        ],
+                      child: Icon(Icons.person_add_rounded, size: 22.w, color: Colors.white),
+                    ),
+                  ],
+                ),
+                AppSpacing.xl.verticalSpace,
+                Text('Create Account', style: AppTextStyles.h1),
+                4.verticalSpace,
+                Text(
+                  'Join VSP CoSpace and start exploring premium workspaces.',
+                  style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+                ),
+                AppSpacing.xxl.verticalSpace,
+                Container(
+                  padding: EdgeInsets.all(AppSpacing.xxl.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg.r),
+                    border: Border.all(color: AppColors.border),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
-                      4.verticalSpace,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
+                    ],
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Personal Information', style: AppTextStyles.captionBold.copyWith(color: AppColors.textTertiary, letterSpacing: 1)),
+                        AppSpacing.lg.verticalSpace,
+                        Row(
+                          children: [
+                            Expanded(child: _buildField(
+                              label: 'First Name',
                               controller: _firstNameController,
-                              style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                              decoration: _inputDec('Kunal'),
-                              textInputAction: TextInputAction.next,
+                              hint: 'John',
                               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                            ),
-                          ),
-                          12.horizontalSpace,
-                          Expanded(
-                            child: TextFormField(
+                            )),
+                            AppSpacing.md.horizontalSpace,
+                            Expanded(child: _buildField(
+                              label: 'Last Name',
                               controller: _lastNameController,
-                              style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                              decoration: _inputDec('Shah'),
-                              textInputAction: TextInputAction.next,
+                              hint: 'Doe',
                               validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                      16.verticalSpace,
-                      _buildLabel('Mobile Number (+OTP)'),
-                      4.verticalSpace,
-                      TextFormField(
-                        controller: _phoneController,
-                        style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                        decoration: _inputDec('+91 99887 76655'),
-                        keyboardType: TextInputType.phone,
-                        textInputAction: TextInputAction.next,
-                        validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                      ),
-                      16.verticalSpace,
-                      _buildLabel('Email Address'),
-                      4.verticalSpace,
-                      TextFormField(
-                        controller: _emailController,
-                        style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                        decoration: _inputDec('ceo@credstory.com'),
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'Required';
-                          if (!v.contains('@')) return 'Invalid email';
-                          return null;
-                        },
-                      ),
-                      16.verticalSpace,
-                      Row(
-                        children: [
-                          Expanded(child: _buildLabel('Password')),
-                          12.horizontalSpace,
-                          Expanded(child: _buildLabel('Confirm Password')),
-                        ],
-                      ),
-                      4.verticalSpace,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
+                            )),
+                          ],
+                        ),
+                        AppSpacing.lg.verticalSpace,
+                        _buildField(
+                          label: 'Phone Number',
+                          controller: _phoneController,
+                          hint: '+1 555 123 4567',
+                          keyboardType: TextInputType.phone,
+                          validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                        ),
+                        AppSpacing.lg.verticalSpace,
+                        _buildField(
+                          label: 'Email Address',
+                          controller: _emailController,
+                          hint: 'john@company.com',
+                          keyboardType: TextInputType.emailAddress,
+                          validator: (v) {
+                            if (v == null || v.trim().isEmpty) return 'Required';
+                            if (!v.contains('@')) return 'Invalid email';
+                            return null;
+                          },
+                        ),
+                        AppSpacing.xl.verticalSpace,
+                        Divider(color: AppColors.divider, height: 1),
+                        AppSpacing.xl.verticalSpace,
+                        Text('Security', style: AppTextStyles.captionBold.copyWith(color: AppColors.textTertiary, letterSpacing: 1)),
+                        AppSpacing.lg.verticalSpace,
+                        Row(
+                          children: [
+                            Expanded(child: _buildField(
+                              label: 'Password',
                               controller: _passwordController,
-                              style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                              decoration: _inputDec('••••••••').copyWith(
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                                    size: 16.w,
-                                    color: const Color(0xFF64748B),
-                                  ),
-                                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                                ),
-                              ),
+                              hint: 'Create a strong password',
                               obscureText: _obscurePassword,
-                              textInputAction: TextInputAction.next,
-                              validator: (v) => v == null || v.length < 6 ? 'Min 6 chars' : null,
-                            ),
-                          ),
-                          12.horizontalSpace,
-                          Expanded(
-                            child: TextFormField(
-                              controller: _confirmPasswordController,
-                              style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                              decoration: _inputDec('••••••••').copyWith(
-                                suffixIcon: IconButton(
-                                  icon: Icon(
-                                    _obscureConfirm ? Icons.visibility_off : Icons.visibility,
-                                    size: 16.w,
-                                    color: const Color(0xFF64748B),
-                                  ),
-                                  onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                  size: 18.w, color: AppColors.textHint,
                                 ),
+                                onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                               ),
+                              validator: (v) => v == null || v.length < 6 ? 'Min 6 characters' : null,
+                            )),
+                            AppSpacing.md.horizontalSpace,
+                            Expanded(child: _buildField(
+                              label: 'Confirm Password',
+                              controller: _confirmPasswordController,
+                              hint: 'Re-enter password',
                               obscureText: _obscureConfirm,
-                              textInputAction: TextInputAction.next,
+                              suffix: IconButton(
+                                icon: Icon(
+                                  _obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                  size: 18.w, color: AppColors.textHint,
+                                ),
+                                onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                              ),
                               validator: (v) {
-                                if (v != _passwordController.text) return 'Passwords do not match';
+                                if (v != _passwordController.text) return 'Does not match';
                                 return null;
                               },
-                            ),
-                          ),
-                        ],
-                      ),
-                      16.verticalSpace,
-                      Row(
-                        children: [
-                          Expanded(child: _buildLabel('Country')),
-                          12.horizontalSpace,
-                          Expanded(child: _buildLabel('City')),
-                        ],
-                      ),
-                      4.verticalSpace,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              value: _selectedCountry,
-                              dropdownColor: const Color(0xFF0F172A),
-                              style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                              decoration: _inputDec('').copyWith(
-                                suffixIcon: Icon(Icons.keyboard_arrow_down, color: const Color(0xFF64748B), size: 20.w),
-                              ),
-                              items: LocationUtils.getCountries().map((c) {
-                                return DropdownMenuItem(
-                                  value: c,
-                                  child: Text(c, style: TextStyle(fontSize: 12.sp)),
-                                );
-                              }).toList(),
-                              onChanged: (v) => setState(() => _selectedCountry = v!),
-                            ),
-                          ),
-                          12.horizontalSpace,
-                          Expanded(
-                            child: TextFormField(
-                              controller: _cityController,
-                              style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                              decoration: _inputDec('Hyderabad'),
-                              textInputAction: TextInputAction.next,
-                              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
-                            ),
-                          ),
-                        ],
-                      ),
-                      16.verticalSpace,
-                      _buildLabel('Company Name (Optional)'),
-                      4.verticalSpace,
-                      TextFormField(
-                        controller: _companyController,
-                        style: TextStyle(fontSize: 12.sp, color: const Color(0xFFF1F5F9)),
-                        decoration: _inputDec('CRED Story Ltd'),
-                        textInputAction: TextInputAction.done,
-                      ),
-                      16.verticalSpace,
-                      Container(
-                        padding: EdgeInsets.all(12.w),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
-                          borderRadius: BorderRadius.circular(16.r),
-                          border: Border.all(color: const Color(0xFF1E293B)),
+                            )),
+                          ],
                         ),
-                        child: Row(
+                        AppSpacing.xl.verticalSpace,
+                        Divider(color: AppColors.divider, height: 1),
+                        AppSpacing.xl.verticalSpace,
+                        Text('Location & Company', style: AppTextStyles.captionBold.copyWith(color: AppColors.textTertiary, letterSpacing: 1)),
+                        AppSpacing.lg.verticalSpace,
+                        Row(
                           children: [
-                            Container(
-                              width: 40.w,
-                              height: 40.w,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0xFF1E293B)),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: CachedNetworkImage(
-                                imageUrl: _avatars[_avatarIndex],
-                                fit: BoxFit.cover,
-                                errorWidget: (_, __, ___) => Icon(
-                                  Icons.person,
-                                  size: 20.w,
-                                  color: const Color(0xFF64748B),
-                                ),
-                              ),
-                            ),
-                            12.horizontalSpace,
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    'Mock Profile Image',
-                                    style: TextStyle(
-                                      fontSize: 10.sp,
-                                      fontWeight: FontWeight.bold,
-                                      color: const Color(0xFF94A3B8),
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _avatarIndex = (_avatarIndex + 1) % _avatars.length;
-                                      });
-                                    },
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.image_outlined, size: 11.w, color: const Color(0xFF818CF8)),
-                                        4.horizontalSpace,
-                                        Text(
-                                          'Cycle Avatar',
-                                          style: TextStyle(
-                                            fontSize: 9.sp,
-                                            fontWeight: FontWeight.bold,
-                                            color: const Color(0xFF818CF8),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                  Text('Country', style: AppTextStyles.label),
+                                  6.verticalSpace,
+                                  DropdownButtonFormField<String>(
+                                    initialValue: _selectedCountry,
+                                    decoration: _inputDecoration(),
+                                    style: AppTextStyles.body,
+                                    dropdownColor: AppColors.surface,
+                                    items: LocationUtils.getCountries().map((c) {
+                                      return DropdownMenuItem(
+                                        value: c,
+                                        child: Text(c, style: AppTextStyles.body),
+                                      );
+                                    }).toList(),
+                                    onChanged: (v) => setState(() => _selectedCountry = v!),
                                   ),
                                 ],
                               ),
                             ),
+                            AppSpacing.md.horizontalSpace,
+                            Expanded(child: _buildField(
+                              label: 'City',
+                              controller: _cityController,
+                              hint: 'New York',
+                              validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                            )),
                           ],
                         ),
-                      ),
-                      16.verticalSpace,
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: 16.w,
-                            height: 16.w,
-                            child: Checkbox(
-                              value: _acceptedTerms,
-                              onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
-                              fillColor: WidgetStateProperty.resolveWith((states) {
-                                if (states.contains(WidgetState.selected)) {
-                                  return const Color(0xFF6366F1);
-                                }
-                                return Colors.transparent;
-                              }),
-                              side: const BorderSide(color: Color(0xFF475569)),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(2.r),
-                              ),
-                            ),
-                          ),
-                          8.horizontalSpace,
-                          Expanded(
-                            child: Text(
-                              'I accept and certify the terms & conditions of the VSP Coworking Hub and financial legal provisions.',
-                              style: TextStyle(
-                                fontSize: 10.sp,
-                                color: const Color(0xFF94A3B8),
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      20.verticalSpace,
-                      SizedBox(
-                        width: double.infinity,
-                        height: 44.h,
-                        child: ElevatedButton(
-                          onPressed: _isSubmitting ? null : _submit,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4F46E5),
-                            foregroundColor: Colors.white,
-                            elevation: 4,
-                            shadowColor: const Color(0xFF4F46E5).withValues(alpha: 0.15),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                          ),
-                          child: _isSubmitting
-                              ? SizedBox(
-                                  width: 16.w,
-                                  height: 16.w,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
+                        AppSpacing.lg.verticalSpace,
+                        _buildField(
+                          label: 'Company (Optional)',
+                          controller: _companyController,
+                          hint: 'Your Company Ltd',
+                        ),
+                        AppSpacing.xl.verticalSpace,
+                        Divider(color: AppColors.divider, height: 1),
+                        AppSpacing.xl.verticalSpace,
+                        Text('Profile Photo', style: AppTextStyles.captionBold.copyWith(color: AppColors.textTertiary, letterSpacing: 1)),
+                        AppSpacing.lg.verticalSpace,
+                        Row(
+                          children: List.generate(_avatars.length, (i) {
+                            final isSelected = i == _avatarIndex;
+                            return GestureDetector(
+                              onTap: () => setState(() => _avatarIndex = i),
+                              child: Container(
+                                margin: EdgeInsets.only(right: AppSpacing.md.w),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: 56.w, height: 56.w,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: isSelected ? AppColors.primary : Colors.transparent,
+                                      width: 2.5,
+                                    ),
+                                    boxShadow: isSelected ? [
+                                      BoxShadow(
+                                        color: AppColors.primary.withValues(alpha: 0.25),
+                                        blurRadius: 8,
+                                      ),
+                                    ] : null,
                                   ),
-                                )
-                              : Text(
-                                  'Step 5: Generate Smart Mobile OTP',
-                                  style: TextStyle(
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.bold,
-                                    letterSpacing: 1,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(28.r),
+                                    child: CachedNetworkImage(
+                                      imageUrl: _avatars[i],
+                                      fit: BoxFit.cover,
+                                      errorWidget: (_, _, _) => Container(
+                                        color: AppColors.divider,
+                                        child: Icon(Icons.person, color: AppColors.textHint),
+                                      ),
+                                    ),
                                   ),
                                 ),
+                              ),
+                            );
+                          }),
                         ),
-                      ),
-                    ],
+                        AppSpacing.xxl.verticalSpace,
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 20.w, height: 20.w,
+                              child: Checkbox(
+                                value: _acceptedTerms,
+                                onChanged: (v) => setState(() => _acceptedTerms = v ?? false),
+                                fillColor: WidgetStateProperty.resolveWith((states) {
+                                  if (states.contains(WidgetState.selected)) return AppColors.primary;
+                                  return Colors.transparent;
+                                }),
+                                side: BorderSide(color: AppColors.border),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.r)),
+                              ),
+                            ),
+                            AppSpacing.md.horizontalSpace,
+                            Expanded(
+                              child: RichText(
+                                text: TextSpan(
+                                  style: AppTextStyles.caption.copyWith(fontSize: 12.sp),
+                                  children: [
+                                    TextSpan(text: 'I agree to the '),
+                                    TextSpan(
+                                      text: 'Terms of Service',
+                                      style: AppTextStyles.caption.copyWith(
+                                        fontSize: 12.sp,
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    TextSpan(text: ' and '),
+                                    TextSpan(
+                                      text: 'Privacy Policy',
+                                      style: AppTextStyles.caption.copyWith(
+                                        fontSize: 12.sp,
+                                        color: AppColors.primary,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        AppSpacing.xxl.verticalSpace,
+                        SizedBox(
+                          width: double.infinity,
+                          height: 50.h,
+                          child: ElevatedButton(
+                            onPressed: _isSubmitting ? null : _submit,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r)),
+                            ),
+                            child: _isSubmitting
+                                ? SizedBox(
+                                    width: 20.w, height: 20.w,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text('Create Account', style: AppTextStyles.button),
+                                      SizedBox(width: AppSpacing.sm.w),
+                                      Icon(Icons.arrow_forward_rounded, size: 18.w),
+                                    ],
+                                  ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+                AppSpacing.xxxl.verticalSpace,
+              ],
             ),
           ),
         ),
       ),
-      ),
     );
   }
 
-  Widget _buildLabel(String text) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 4.h),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 10.sp,
-          fontWeight: FontWeight.bold,
-          color: const Color(0xFF94A3B8),
-          letterSpacing: 0.5,
+  Widget _buildField({
+    required String label,
+    required TextEditingController controller,
+    required String hint,
+    TextInputType? keyboardType,
+    bool obscureText = false,
+    Widget? suffix,
+    String? Function(String?)? validator,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: AppTextStyles.label),
+        6.verticalSpace,
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          style: AppTextStyles.body,
+          decoration: _inputDecoration().copyWith(hintText: hint, suffixIcon: suffix),
+          validator: validator,
         ),
+      ],
+    );
+  }
+
+  InputDecoration _inputDecoration() {
+    return InputDecoration(
+      filled: true,
+      fillColor: AppColors.background,
+      contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w, vertical: AppSpacing.sm.h),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+        borderSide: BorderSide(color: AppColors.border),
       ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+        borderSide: BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+      hintStyle: AppTextStyles.body.copyWith(color: AppColors.textHint),
     );
   }
 }

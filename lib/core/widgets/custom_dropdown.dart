@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 class CustomDropdown extends StatelessWidget {
   final String? value;
@@ -39,14 +39,11 @@ class CustomDropdown extends StatelessWidget {
         child: BackdropFilter(
           filter: ui.ImageFilter.blur(sigmaX: 4, sigmaY: 4),
           child: DropdownButtonFormField<String>(
-            value: items.contains(value) ? value : null,
+            initialValue: items.contains(value) ? value : null,
             isExpanded: true,
             decoration: InputDecoration(
               labelText: label,
-              labelStyle: GoogleFonts.inter(
-                fontSize: 13.sp,
-                color: AppColors.textSecondary,
-              ),
+              labelStyle: AppTextStyles.caption,
               prefixIcon: prefixIcon != null
                   ? Icon(prefixIcon, size: 20.w, color: AppColors.textHint)
                   : null,
@@ -66,10 +63,7 @@ class CustomDropdown extends StatelessWidget {
               ),
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
             ),
-            style: GoogleFonts.inter(
-              fontSize: 14.sp,
-              color: AppColors.textPrimary,
-            ),
+            style: AppTextStyles.body,
             dropdownColor: AppColors.surface,
             borderRadius: BorderRadius.circular(16.r),
             items: items.map((i) {
@@ -77,7 +71,7 @@ class CustomDropdown extends StatelessWidget {
                 value: i,
                 child: Text(
                   i,
-                  style: GoogleFonts.inter(fontSize: 14.sp),
+                  style: AppTextStyles.body,
                 ),
               );
             }).toList(),

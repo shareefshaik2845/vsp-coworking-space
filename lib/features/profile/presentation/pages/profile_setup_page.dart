@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/routes/route_names.dart';
 import '../../../authentication/presentation/bloc/auth_bloc.dart';
 import '../../../authentication/domain/entities/user_profile.dart';
@@ -79,31 +81,26 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
         final isWide = MediaQuery.of(context).size.width > 500;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8FAFC),
+          backgroundColor: AppColors.background,
           appBar: AppBar(
-            backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF0F172A),
+            backgroundColor: AppColors.surface,
+            foregroundColor: AppColors.textPrimary,
             elevation: 0,
-            title: Text(
-              'Profile Setup',
-              style: TextStyle(
-                fontSize: 16.sp,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+            scrolledUnderElevation: 0.5,
+            title: Text('Profile Setup', style: AppTextStyles.subtitle),
           ),
           body: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg.w, vertical: AppSpacing.xxl.h),
             child: Center(
               child: Container(
                 constraints: BoxConstraints(maxWidth: 600.w),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg.r),
+                  border: Border.all(color: AppColors.border),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.03),
+                      color: Colors.black.withValues(alpha: 0.03),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -111,19 +108,15 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                 ),
                 child: Column(
                   children: [
-                    // Top gradient indicator line
                     Container(
                       height: 6.h,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.primary.withOpacity(0.6),
-                          ],
+                          colors: [AppColors.primary, AppColors.primaryLight],
                         ),
                         borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(16.r),
-                          topRight: Radius.circular(16.r),
+                          topLeft: Radius.circular(AppSpacing.radiusLg.r),
+                          topRight: Radius.circular(AppSpacing.radiusLg.r),
                         ),
                       ),
                     ),
@@ -157,7 +150,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   Widget _buildSuccessState() {
     return Container(
       key: const ValueKey('success_state'),
-      padding: EdgeInsets.symmetric(vertical: 48.h, horizontal: 24.w),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxxl.h, horizontal: AppSpacing.xxl.w),
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -170,46 +163,28 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                 return Transform.scale(
                   scale: value,
                   child: Container(
-                    width: 72.w,
-                    height: 72.w,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFDCFCE7),
+                    width: 72.w, height: 72.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.success.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      color: const Color(0xFF16A34A),
-                      size: 44.w,
-                    ),
+                    child: Icon(Icons.check_circle_rounded, color: AppColors.success, size: 44.w),
                   ),
                 );
               },
             ),
-            20.verticalSpace,
-            Text(
-              'Profile Synchronized',
-              style: TextStyle(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF0F172A),
-              ),
-            ),
+            AppSpacing.xl.verticalSpace,
+            Text('Profile Synchronized', style: AppTextStyles.h3),
             6.verticalSpace,
-            Text(
-              'Your workspace profile setup is complete.',
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: const Color(0xFF64748B),
-              ),
-            ),
-            16.verticalSpace,
+            Text('Your workspace profile setup is complete.', style: AppTextStyles.caption),
+            AppSpacing.lg.verticalSpace,
             SizedBox(
               width: 140.w,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(4.r),
                 child: LinearProgressIndicator(
-                  backgroundColor: const Color(0xFFDCFCE7),
-                  color: const Color(0xFF16A34A),
+                  backgroundColor: AppColors.success.withValues(alpha: 0.2),
+                  color: AppColors.success,
                   minHeight: 4.h,
                 ),
               ),
@@ -223,7 +198,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   Widget _buildFormState(UserProfile? user, bool isWide, String initial) {
     return Padding(
       key: const ValueKey('form_state'),
-      padding: EdgeInsets.all(24.w),
+      padding: EdgeInsets.all(AppSpacing.xxl.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -232,95 +207,60 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
               Stack(
                 children: [
                   Container(
-                    width: 60.w,
-                    height: 60.w,
+                    width: 60.w, height: 60.w,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primary.withOpacity(0.8),
-                        ],
+                        colors: [AppColors.primary, AppColors.primaryLight],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.primary.withOpacity(0.2),
+                          color: AppColors.primary.withValues(alpha: 0.2),
                           blurRadius: 8,
                           offset: const Offset(0, 3),
                         ),
                       ],
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 2,
-                      ),
+                      border: Border.all(color: AppColors.surface, width: 2),
                     ),
                     child: Center(
-                      child: Text(
-                        initial,
-                        style: TextStyle(
-                          fontSize: 22.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: Text(initial, style: AppTextStyles.h2.copyWith(color: Colors.white)),
                     ),
                   ),
                   Positioned(
-                    bottom: 0,
-                    right: 0,
+                    bottom: 0, right: 0,
                     child: Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 4,
-                          ),
-                        ],
+                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
                       ),
-                      child: Icon(
-                        Icons.camera_alt,
-                        size: 11.w,
-                        color: AppColors.primary,
-                      ),
+                      child: Icon(Icons.camera_alt, size: 11.w, color: AppColors.primary),
                     ),
                   ),
                 ],
               ),
-              16.horizontalSpace,
+              AppSpacing.lg.horizontalSpace,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Step 1: Setup Workspace Profile',
-                      style: TextStyle(
-                        fontSize: 15.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0F172A),
-                      ),
-                    ),
+                    Text('Step 1: Setup Workspace Profile', style: AppTextStyles.h3),
                     3.verticalSpace,
                     Text(
                       'Provide representative details to auto-populate legal rental invoices and QR receipts.',
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        color: const Color(0xFF64748B),
-                        height: 1.3,
-                      ),
+                      style: AppTextStyles.caption.copyWith(height: 1.3),
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          20.verticalSpace,
-          const Divider(color: Color(0xFFF1F5F9), height: 1),
-          20.verticalSpace,
+          AppSpacing.xl.verticalSpace,
+          Divider(color: AppColors.divider, height: 1),
+          AppSpacing.xl.verticalSpace,
           Form(
             key: _formKey,
             child: Column(
@@ -329,85 +269,65 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildField(
-                          label: 'Full Legal Name',
-                          controller: _nameController,
-                          icon: Icons.person_outline,
-                          hint: 'E.g. Kunal Shah',
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Legal name is required';
-                            if (v.trim().split(' ').length < 2) return 'Please enter first and last name';
-                            return null;
-                          },
-                        ),
-                      ),
-                      16.horizontalSpace,
-                      Expanded(
-                        child: _buildField(
-                          label: 'Mobile Contact Number',
-                          controller: _phoneController,
-                          icon: Icons.phone_outlined,
-                          hint: 'E.g. +91 99887 76655',
-                          keyboardType: TextInputType.phone,
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Phone number is required';
-                            final clean = v.replaceAll(RegExp(r'[^0-9+]'), '');
-                            if (clean.length < 10) return 'Enter a valid 10-digit number';
-                            return null;
-                          },
-                        ),
-                      ),
+                      Expanded(child: _buildField(
+                        label: 'Full Legal Name', controller: _nameController,
+                        icon: Icons.person_outline, hint: 'E.g. Shaik Shareef',
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return 'Legal name is required';
+                          if (v.trim().split(' ').length < 2) return 'Please enter first and last name';
+                          return null;
+                        },
+                      )),
+                      AppSpacing.lg.horizontalSpace,
+                      Expanded(child: _buildField(
+                        label: 'Mobile Contact Number', controller: _phoneController,
+                        icon: Icons.phone_outlined, hint: 'E.g. 8106384830',
+                        keyboardType: TextInputType.phone,
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return 'Phone number is required';
+                          final clean = v.replaceAll(RegExp(r'[^0-9+]'), '');
+                          if (clean.length < 10) return 'Enter a valid 10-digit number';
+                          return null;
+                        },
+                      )),
                     ],
                   ),
-                  16.verticalSpace,
+                  AppSpacing.lg.verticalSpace,
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: _buildField(
-                          label: 'Work Email Address',
-                          controller: _emailController,
-                          icon: Icons.email_outlined,
-                          hint: 'E.g. ceo@credstory.com',
-                          keyboardType: TextInputType.emailAddress,
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Email is required';
-                            final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-                            if (!emailRegex.hasMatch(v.trim())) return 'Please enter a valid email';
-                            return null;
-                          },
-                        ),
-                      ),
-                      16.horizontalSpace,
-                      Expanded(
-                        child: _buildField(
-                          label: 'Company Name (Optional)',
-                          controller: _companyController,
-                          icon: Icons.business_outlined,
-                          hint: 'E.g. CRED Story Ltd',
-                        ),
-                      ),
+                      Expanded(child: _buildField(
+                        label: 'Work Email Address', controller: _emailController,
+                        icon: Icons.email_outlined, hint: 'E.g. ceo@credstory.com',
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) return 'Email is required';
+                          final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+                          if (!emailRegex.hasMatch(v.trim())) return 'Please enter a valid email';
+                          return null;
+                        },
+                      )),
+                      AppSpacing.lg.horizontalSpace,
+                      Expanded(child: _buildField(
+                        label: 'Company Name (Optional)', controller: _companyController,
+                        icon: Icons.business_outlined, hint: 'E.g. CRED Story Ltd',
+                      )),
                     ],
                   ),
                 ] else ...[
                   _buildField(
-                    label: 'Full Legal Name',
-                    controller: _nameController,
-                    icon: Icons.person_outline,
-                    hint: 'E.g. Kunal Shah',
+                    label: 'Full Legal Name', controller: _nameController,
+                    icon: Icons.person_outline, hint: 'E.g. Shaik Shareef',
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Legal name is required';
                       if (v.trim().split(' ').length < 2) return 'Please enter first and last name';
                       return null;
                     },
                   ),
-                  16.verticalSpace,
+                  AppSpacing.lg.verticalSpace,
                   _buildField(
-                    label: 'Mobile Contact Number',
-                    controller: _phoneController,
-                    icon: Icons.phone_outlined,
-                    hint: 'E.g. +91 99887 76655',
+                    label: 'Mobile Contact Number', controller: _phoneController,
+                    icon: Icons.phone_outlined, hint: 'E.g. 8106384830',
                     keyboardType: TextInputType.phone,
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Phone number is required';
@@ -416,12 +336,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       return null;
                     },
                   ),
-                  16.verticalSpace,
+                  AppSpacing.lg.verticalSpace,
                   _buildField(
-                    label: 'Work Email Address',
-                    controller: _emailController,
-                    icon: Icons.email_outlined,
-                    hint: 'E.g. ceo@credstory.com',
+                    label: 'Work Email Address', controller: _emailController,
+                    icon: Icons.email_outlined, hint: 'E.g. ceo@credstory.com',
                     keyboardType: TextInputType.emailAddress,
                     validator: (v) {
                       if (v == null || v.trim().isEmpty) return 'Email is required';
@@ -430,18 +348,16 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                       return null;
                     },
                   ),
-                  16.verticalSpace,
+                  AppSpacing.lg.verticalSpace,
                   _buildField(
-                    label: 'Company Name (Optional)',
-                    controller: _companyController,
-                    icon: Icons.business_outlined,
-                    hint: 'E.g. CRED Story Ltd',
+                    label: 'Company Name (Optional)', controller: _companyController,
+                    icon: Icons.business_outlined, hint: 'E.g. CRED Story Ltd',
                   ),
                 ],
               ],
             ),
           ),
-          24.verticalSpace,
+          AppSpacing.xxl.verticalSpace,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -450,13 +366,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                   user?.role == UserRole.user
                       ? 'Logged in with Google Credentials'
                       : 'Admin Profile Synchronization',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: const Color(0xFF64748B),
-                  ),
+                  style: AppTextStyles.caption,
                 ),
               ),
-              12.horizontalSpace,
+              AppSpacing.sm.horizontalSpace,
               ElevatedButton(
                 onPressed: _handleSubmit,
                 style: ElevatedButton.styleFrom(
@@ -464,26 +377,15 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shadowColor: Colors.transparent,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r)),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl.w, vertical: AppSpacing.sm.h),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.save_outlined,
-                      size: 16.w,
-                    ),
-                    8.horizontalSpace,
-                    Text(
-                      'Save & Continue',
-                      style: TextStyle(
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
+                    Icon(Icons.save_outlined, size: 16.w),
+                    AppSpacing.sm.horizontalSpace,
+                    Text('Save & Continue', style: AppTextStyles.button),
                   ],
                 ),
               ),
@@ -505,50 +407,43 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.sp,
-            fontWeight: FontWeight.w600,
-            color: const Color(0xFF334155),
-          ),
-        ),
+        Text(label, style: AppTextStyles.label),
         6.verticalSpace,
         TextFormField(
           controller: controller,
           keyboardType: keyboardType,
           validator: validator,
-          style: TextStyle(fontSize: 13.sp, color: const Color(0xFF1E293B)),
+          style: AppTextStyles.body,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: TextStyle(fontSize: 13.sp, color: const Color(0xFF94A3B8)),
+            hintStyle: AppTextStyles.caption,
             filled: true,
-            fillColor: const Color(0xFFF8FAFC),
-            contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+            fillColor: AppColors.background,
+            contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.sm.w, vertical: AppSpacing.sm.h),
             prefixIcon: Padding(
-              padding: EdgeInsets.only(left: 12.w, right: 8.w),
-              child: Icon(icon, size: 16.w, color: const Color(0xFF94A3B8)),
+              padding: EdgeInsets.only(left: AppSpacing.sm.w, right: AppSpacing.sm.w),
+              child: Icon(icon, size: 16.w, color: AppColors.textTertiary),
             ),
-            errorStyle: TextStyle(fontSize: 11.sp, color: Colors.red.shade600),
+            errorStyle: AppTextStyles.small.copyWith(color: AppColors.error),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+              borderSide: BorderSide(color: AppColors.border),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+              borderSide: BorderSide(color: AppColors.primary, width: 1.5),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: BorderSide(color: Colors.red.shade600, width: 1),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+              borderSide: BorderSide(color: AppColors.error, width: 1),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12.r),
-              borderSide: BorderSide(color: Colors.red.shade600, width: 1.5),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm.r),
+              borderSide: BorderSide(color: AppColors.error, width: 1.5),
             ),
           ),
         ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../bloc/auth_bloc.dart';
 
 class OnboardingPage extends StatefulWidget {
@@ -17,28 +18,25 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   final List<_OnboardingSlide> _slides = const [
     _OnboardingSlide(
-      title: 'Premium Private Desks & Team Cabins',
+      title: 'Premium Workspaces',
       description:
-          'Unlock ultra high-speed corporate fiber lines, executive meeting tables, ergonomic seating, and continuous power channels.',
+          'Discover executive desks, private cabins, and meeting rooms across prime locations. All verified and ready for instant booking.',
       image:
           'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=700&q=80',
-      badge: 'Bespoke Executive',
     ),
     _OnboardingSlide(
-      title: 'Fractional Rental Cycle Management',
+      title: 'Flexible Rental Cycles',
       description:
-          'Seamlessly schedule work intervals on a hourly, daily, weekly, or monthly duration basis. No hidden broker overheads.',
+          'Book by the hour, day, week, or month. No hidden fees, no broker commissions. Full transparency from search to checkout.',
       image:
           'https://images.unsplash.com/photo-1556761175-4b46a572b786?auto=format&fit=crop&w=700&q=80',
-      badge: 'Unmatched Versatility',
     ),
     _OnboardingSlide(
-      title: 'Legally Screened Audit Workflows',
+      title: 'Verified & Secure',
       description:
-          'List properties for complete sales or lease. Super Admin validation safeguards transactions, generating verified compliance logs.',
+          'Every property goes through admin verification. Your transactions are protected by our compliance-first platform.',
       image:
           'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=700&q=80',
-      badge: 'Verified Regulatory Security',
     ),
   ];
 
@@ -54,216 +52,176 @@ class _OnboardingPageState extends State<OnboardingPage> {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: const Color(0xFF0F172A),
-        child: Center(
-          child: Container(
-            margin: EdgeInsets.symmetric(horizontal: 16.w),
-            constraints: BoxConstraints(maxWidth: 500.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF020617),
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(color: const Color(0xFF1E293B)),
-            ),
-            child: SingleChildScrollView(
-              child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: List.generate(
-                            _slides.length,
-                            (i) => AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              margin: EdgeInsets.only(right: 4.w),
-                              width: i == _currentPage ? 24.w : 8.w,
-                              height: 6.h,
-                              decoration: BoxDecoration(
-                                color: i == _currentPage
-                                    ? const Color(0xFF6366F1)
-                                    : const Color(0xFF1E293B),
-                                borderRadius: BorderRadius.circular(4.r),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          context.read<AuthBloc>().add(const AuthSkipOnboarding());
-                        },
-                        child: Text(
-                          'Skip Intro',
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: const Color(0xFF94A3B8),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(
-                  height: 360.h,
-                  child: PageView.builder(
-                    controller: _pageController,
-                    onPageChanged: (index) => setState(() => _currentPage = index),
-                    itemCount: _slides.length,
-                    itemBuilder: (context, index) {
-                      final slide = _slides[index];
-                      return Padding(
-                        padding: EdgeInsets.all(24.w),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              height: 180.h,
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16.r),
-                                color: const Color(0xFF0F172A),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: Stack(
-                                children: [
-                                  CachedNetworkImage(
-                                    imageUrl: slide.image,
-                                    width: double.infinity,
-                                    height: double.infinity,
-                                    fit: BoxFit.cover,
-                                    placeholder: (_, __) => Container(
-                                      color: const Color(0xFF1E293B),
-                                    ),
-                                    errorWidget: (_, __, ___) => Container(
-                                      color: const Color(0xFF1E293B),
-                                      child: Icon(
-                                        Icons.image_outlined,
-                                        color: const Color(0xFF475569),
-                                        size: 40.w,
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(
-                                    top: 12.h,
-                                    left: 12.w,
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 8.w,
-                                        vertical: 2.h,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF4F46E5).withValues(alpha: 0.9),
-                                        borderRadius: BorderRadius.circular(2.r),
-                                      ),
-                                      child: Text(
-                                        slide.badge,
-                                        style: TextStyle(
-                                          fontSize: 9.sp,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                          letterSpacing: 1,
-                                          fontFamily: 'monospace',
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            16.verticalSpace,
-                            Text(
-                              slide.title,
-                              style: TextStyle(
-                                fontSize: 20.sp,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFFF1F5F9),
-                              ),
-                            ),
-                            8.verticalSpace,
-                            Text(
-                              slide.description,
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                color: const Color(0xFF94A3B8),
-                                height: 1.5,
-                              ),
-                            ),
+        color: AppColors.secondary,
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              onPageChanged: (index) => setState(() => _currentPage = index),
+              itemCount: _slides.length,
+              itemBuilder: (context, index) {
+                final slide = _slides[index];
+                return Stack(
+                  children: [
+                    CachedNetworkImage(
+                      imageUrl: slide.image,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Container(color: AppColors.secondary),
+                      errorWidget: (_, __, ___) => Container(color: AppColors.secondary),
+                    ),
+                    Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black87,
                           ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(24.w),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Slide ${_currentPage + 1} of ${_slides.length}',
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF64748B),
-                          fontFamily: 'monospace',
-                          letterSpacing: 1,
-                        ),
                       ),
-                      SizedBox(
-                        height: 36.h,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (_currentPage == _slides.length - 1) {
-                              context.read<AuthBloc>().add(const AuthCompleteOnboarding());
-                            } else {
-                              _pageController.nextPage(
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeIn,
-                              );
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF6366F1),
-                            foregroundColor: Colors.white,
-                            elevation: 4,
-                            shadowColor: const Color(0xFF6366F1).withValues(alpha: 0.15),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    Positioned(
+                      left: 24.w,
+                      right: 24.w,
+                      bottom: MediaQuery.of(context).padding.bottom + 120.h,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            slide.title,
+                            style: TextStyle(
+                              fontSize: 28.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                              height: 1.1,
                             ),
-                            padding: EdgeInsets.symmetric(horizontal: 16.w),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                _currentPage == _slides.length - 1
-                                    ? 'Start Onboarding'
-                                    : 'Continue',
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              6.horizontalSpace,
-                              Icon(
-                                Icons.arrow_forward_rounded,
-                                size: 13.w,
-                              ),
-                            ],
+                          12.verticalSpace,
+                          Text(
+                            slide.description,
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              color: Colors.white.withValues(alpha: 0.8),
+                              height: 1.5,
+                            ),
                           ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 16.h,
+              left: 24.w,
+              right: 24.w,
+              child: Row(
+                children: [
+                  ...List.generate(
+                    _slides.length,
+                    (i) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      margin: EdgeInsets.only(right: 6.w),
+                      width: i == _currentPage ? 28.w : 8.w,
+                      height: 4.h,
+                      decoration: BoxDecoration(
+                        color: i == _currentPage
+                            ? Colors.white
+                            : Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () {
+                      context.read<AuthBloc>().add(const AuthSkipOnboarding());
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20.r),
+                      ),
+                      child: Text(
+                        'Skip',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+            Positioned(
+              left: 24.w,
+              right: 24.w,
+              bottom: MediaQuery.of(context).padding.bottom + 40.h,
+              child: Row(
+                children: [
+                  Text(
+                    '${_currentPage + 1} / ${_slides.length}',
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: Colors.white.withValues(alpha: 0.6),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const Spacer(),
+                  SizedBox(
+                    height: 48.h,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (_currentPage == _slides.length - 1) {
+                          context.read<AuthBloc>().add(const AuthCompleteOnboarding());
+                        } else {
+                          _pageController.nextPage(
+                            duration: const Duration(milliseconds: 400),
+                            curve: Curves.easeOutCubic,
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: AppColors.secondary,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14.r),
+                        ),
+                        padding: EdgeInsets.symmetric(horizontal: 28.w),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _currentPage == _slides.length - 1
+                                ? 'Get Started'
+                                : 'Continue',
+                            style: TextStyle(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18.w,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -274,12 +232,10 @@ class _OnboardingSlide {
   final String title;
   final String description;
   final String image;
-  final String badge;
 
   const _OnboardingSlide({
     required this.title,
     required this.description,
     required this.image,
-    required this.badge,
   });
 }

@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,31 +13,23 @@ class SplashPage extends StatefulWidget {
   State<SplashPage> createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
+class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
-  late AnimationController _pingController;
+  late Animation<double> _fadeIn;
+  late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1200),
     );
-    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeIn),
-    );
-    _scaleAnimation = Tween<double>(begin: 0.5, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.elasticOut),
+    _fadeIn = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _scale = Tween<double>(begin: 0.8, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
     );
     _controller.forward();
-
-    _pingController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1000),
-    )..repeat(reverse: true);
 
     Future.delayed(AppConstants.splashDuration, () {
       if (mounted) {
@@ -50,7 +41,6 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   @override
   void dispose() {
     _controller.dispose();
-    _pingController.dispose();
     super.dispose();
   }
 
@@ -65,85 +55,77 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
+              Color(0xFF0F0A2E),
               Color(0xFF1E1B4B),
               Color(0xFF312E81),
-              Color(0xFF0F0A2E),
             ],
           ),
         ),
         child: Stack(
           children: [
             Positioned(
-              top: -100.h,
-              left: -100.w,
+              top: -120.h,
+              right: -80.w,
               child: Container(
-                width: 384.w,
-                height: 384.h,
+                width: 300.w,
+                height: 300.w,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
-                ),
-                child: ClipOval(
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 50, sigmaY: 50),
-                    child: Container(),
+                  gradient: RadialGradient(
+                    colors: [
+                      AppColors.primary.withValues(alpha: 0.15),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
             ),
             Positioned(
               bottom: -100.h,
-              right: -100.w,
+              left: -60.w,
               child: Container(
-                width: 384.w,
-                height: 384.h,
+                width: 280.w,
+                height: 280.w,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withValues(alpha: 0.1),
                   shape: BoxShape.circle,
-                ),
-                child: ClipOval(
-                  child: BackdropFilter(
-                    filter: ui.ImageFilter.blur(sigmaX: 50, sigmaY: 50),
-                    child: Container(),
+                  gradient: RadialGradient(
+                    colors: [
+                      AppColors.primaryLight.withValues(alpha: 0.1),
+                      Colors.transparent,
+                    ],
                   ),
                 ),
               ),
             ),
-            Center(
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: ScaleTransition(
-                  scale: _scaleAnimation,
+            FadeTransition(
+              opacity: _fadeIn,
+              child: ScaleTransition(
+                scale: _scale,
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        width: 80.w,
-                        height: 80.w,
+                        width: 72.w,
+                        height: 72.w,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [
-                              Color(0xFF6366F1),
-                              Color(0xFF6C63FF),
-                            ],
+                            colors: [AppColors.gradientStart, AppColors.gradientEnd],
                           ),
-                          borderRadius: BorderRadius.circular(24.r),
+                          borderRadius: BorderRadius.circular(20.r),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.25),
-                              blurRadius: 30.r,
-                              offset: Offset(0, 10.h),
+                              color: AppColors.primary.withValues(alpha: 0.3),
+                              blurRadius: 24,
+                              offset: Offset(0, 8.h),
                             ),
                           ],
-                          border: Border.all(
-                            color: const Color(0xFF818CF8).withValues(alpha: 0.3),
-                          ),
                         ),
                         child: Icon(
                           Icons.business_rounded,
-                          size: 40.w,
+                          size: 36.w,
                           color: Colors.white,
                         ),
                       ),
@@ -154,64 +136,41 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
                             TextSpan(
                               text: 'VSP ',
                               style: TextStyle(
-                                fontSize: 36.sp,
+                                fontSize: 32.sp,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
-                                letterSpacing: 1.2,
+                                letterSpacing: -0.5,
                               ),
                             ),
                             TextSpan(
-                              text: 'COWORK',
+                              text: 'CoSpace',
                               style: TextStyle(
-                                fontSize: 36.sp,
-                                fontWeight: FontWeight.w800,
-                                color: const Color(0xFF818CF8),
-                                letterSpacing: 1.2,
+                                fontSize: 32.sp,
+                                fontWeight: FontWeight.w300,
+                                color: AppColors.primaryLight,
+                                letterSpacing: -0.5,
                               ),
                             ),
                           ],
                         ),
                       ),
-                      4.verticalSpace,
+                      8.verticalSpace,
                       Text(
-                        'Enterprise Real Estate Suite',
+                        'Premium Coworking & Commercial',
                         style: TextStyle(
-                          fontSize: 10.sp,
-                          color: const Color(0xFF94A3B8),
-                          letterSpacing: 2,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: 'monospace',
+                          fontSize: 13.sp,
+                          color: AppColors.textHint,
+                          fontWeight: FontWeight.w400,
                         ),
                       ),
-                      32.verticalSpace,
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          AnimatedBuilder(
-                            animation: _pingController,
-                            builder: (context, child) {
-                              return Container(
-                                width: 8.w,
-                                height: 8.w,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: AppColors.primary.withValues(
-                                    alpha: 0.3 + (_pingController.value * 0.7),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                          8.horizontalSpace,
-                          Text(
-                            'Initializing System Core...',
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              color: const Color(0xFF64748B),
-                              fontFamily: 'monospace',
-                            ),
-                          ),
-                        ],
+                      4.verticalSpace,
+                      Text(
+                        'Property Ecosystem',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          color: AppColors.textHint,
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
                     ],
                   ),

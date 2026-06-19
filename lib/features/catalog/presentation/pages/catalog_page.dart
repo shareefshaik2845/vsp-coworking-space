@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/widgets/search_widget.dart';
-import '../../../../core/widgets/chip_widget.dart';
-import '../../../../core/widgets/custom_dropdown.dart';
 import '../../../../core/widgets/property_card.dart';
 import '../../../../core/widgets/shimmer_loader.dart';
 import '../../../../core/utils/location_utils.dart';
@@ -30,6 +28,12 @@ class _CatalogPageState extends State<CatalogPage> {
   String? _localCountry;
   String? _localState;
   String? _localCity;
+  double _budgetMax = 100000;
+  int _capacityFilter = 0;
+  List<String> _selectedAmenities = [];
+  bool _filterVerifiedOnly = false;
+  bool _filterFeaturedOnly = false;
+  bool _filterPremiumOnly = false;
 
   final List<String> _categories = [
     'All',
@@ -77,13 +81,13 @@ class _CatalogPageState extends State<CatalogPage> {
       area: null,
       category: _selectedCategoryValue,
       subtype: _localSubtype,
-      capacityMin: null,
-      capacityMax: null,
-      budgetMax: null,
-      amenities: null,
-      verifiedOnly: false,
-      featuredOnly: false,
-      premiumOnly: false,
+      capacityMin: _capacityFilter > 0 ? _capacityFilter : null,
+      capacityMax: _capacityFilter > 0 ? (_capacityFilter == 150 ? null : _capacityFilter + 50) : null,
+      budgetMax: _budgetMax > 0 ? _budgetMax : null,
+      amenities: _selectedAmenities.isNotEmpty ? _selectedAmenities : null,
+      verifiedOnly: _filterVerifiedOnly,
+      featuredOnly: _filterFeaturedOnly,
+      premiumOnly: _filterPremiumOnly,
     ));
   }
 
@@ -100,31 +104,25 @@ class _CatalogPageState extends State<CatalogPage> {
                 SnackBar(
                   content: Text(state.comparisonError!),
                   backgroundColor: AppColors.error,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
                 ),
               );
             }
           },
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
-              SizedBox(height: AppSpacing.sm.h),
+              SizedBox(height: 16.h),
               _buildSearchSection(),
-              SizedBox(height: AppSpacing.sm.h),
+              SizedBox(height: 16.h),
               _buildCategoryChips(),
-              SizedBox(height: AppSpacing.md.h),
-              _buildLocationRow(),
-              SizedBox(height: AppSpacing.sm.h),
-              if (_showFilters) _buildFiltersPanel(),
+              SizedBox(height: 12.h),
               Expanded(
                 child: BlocBuilder<CatalogBloc, CatalogState>(
                   builder: (context, state) {
                     if (state.isLoading) {
                       return Padding(
-                        padding: AppSpacing.screenPaddingResponsive(context),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: const ShimmerGridLoader(),
                       );
                     }
@@ -158,16 +156,21 @@ class _CatalogPageState extends State<CatalogPage> {
 
   Widget _buildHeader() {
     return Padding(
-      padding: AppSpacing.screenPaddingResponsive(context).copyWith(top: AppSpacing.sm.h),
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 0),
       child: Row(
         children: [
-          Text(
-            'Explore Spaces',
-            style: GoogleFonts.inter(
-              fontSize: 22.sp,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Explore Spaces',
+                style: AppTextStyles.h2,
+              ),
+              Text(
+                'Find your perfect workspace',
+                style: AppTextStyles.caption,
+              ),
+            ],
           ),
           const Spacer(),
           BlocBuilder<CatalogBloc, CatalogState>(
@@ -183,7 +186,7 @@ class _CatalogPageState extends State<CatalogPage> {
                     Icons.compare_arrows_rounded,
                     color: state.comparedProperties.isNotEmpty
                         ? AppColors.primary
-                        : AppColors.textHint,
+                        : AppColors.textTertiary,
                   ),
                   onPressed: state.comparedProperties.isNotEmpty
                       ? () => _showComparison(context, state)
@@ -199,305 +202,455 @@ class _CatalogPageState extends State<CatalogPage> {
 
   Widget _buildSearchSection() {
     return Padding(
-      padding: AppSpacing.screenPaddingResponsive(context),
-      child: Row(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Column(
         children: [
-          Expanded(
-            child: SearchWidget(
-              controller: _searchController,
-              hint: 'Search spaces...',
-              onChanged: (query) {
-                context.read<CatalogBloc>().add(CatalogSearch(query: query));
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // Search - takes remaining space
+              SizedBox(
+                width: 200.w,
+                child: SearchWidget(
+                  controller: _searchController,
+                  hint: 'Search spaces...',
+                  onChanged: (query) {
+                    context.read<CatalogBloc>().add(CatalogSearch(query: query));
+                  },
+                ),
+              ),
+              // Location dropdowns
+              SizedBox(
+                width: 100.w,
+                child: _buildLocationDropdown(
+                  value: _localCountry,
+                  items: ['All', 'USA', 'India'],
+                  hint: 'Country',
+                  onChanged: (v) {
+                    setState(() {
+                      _localCountry = v == 'All' ? null : v;
+                      _localState = null;
+                      _localCity = null;
+                    });
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 110.w,
+                child: _buildLocationDropdown(
+                  value: _localState,
+                  items: _getStatesForCountry(_localCountry),
+                  hint: 'State/City',
+                  onChanged: (v) {
+                    setState(() {
+                      _localState = v;
+                      _localCity = null;
+                    });
+                    _applyFilters();
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 110.w,
+                child: _buildLocationDropdown(
+                  value: _localCity,
+                  items: _getCitiesForState(_localCountry, _localState),
+                  hint: _localCountry == 'USA' ? 'City' : 'Area',
+                  onChanged: (v) {
+                    setState(() => _localCity = v);
+                    _applyFilters();
+                  },
+                ),
+              ),
+              // Filter toggle
+              GestureDetector(
+                onTap: () => setState(() => _showFilters = !_showFilters),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  width: 48.w,
+                  height: 48.h,
+                  decoration: BoxDecoration(
+                    gradient: _showFilters
+                        ? const LinearGradient(
+                            colors: [AppColors.gradientStart, AppColors.gradientEnd],
+                          )
+                        : null,
+                    color: _showFilters ? null : AppColors.surface,
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(
+                      color: _showFilters ? Colors.transparent : AppColors.border,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.tune_rounded,
+                    size: 20.w,
+                    color: _showFilters ? Colors.white : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (_showFilters) ...[
+            SizedBox(height: 12.h),
+            _buildAdvancedFilters(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLocationDropdown({
+    required String? value,
+    required List<String> items,
+    required String hint,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Container(
+      height: 48.h,
+      padding: EdgeInsets.symmetric(horizontal: 10.w),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String?>(
+          value: value,
+          isExpanded: true,
+          hint: Text(hint, style: AppTextStyles.small.copyWith(color: AppColors.textHint)),
+          dropdownColor: AppColors.card,
+          icon: Icon(Icons.expand_more_rounded, size: 16.w, color: AppColors.textTertiary),
+          items: [
+            DropdownMenuItem<String?>(
+              value: null,
+              child: Text('All $hint', style: AppTextStyles.small.copyWith(color: AppColors.textTertiary)),
+            ),
+            ...items.map((item) => DropdownMenuItem<String?>(
+              value: item,
+              child: Text(item, style: AppTextStyles.small),
+            )),
+          ],
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+
+  List<String> _getStatesForCountry(String? country) {
+    if (country == null) return [];
+    return LocationUtils.getStates(country);
+  }
+
+  List<String> _getCitiesForState(String? country, String? state) {
+    if (country == null || state == null) return [];
+    return LocationUtils.getCities(country, state);
+  }
+
+  Widget _buildCategoryChips() {
+    return Column(
+      children: [
+        // Category buttons
+        SizedBox(
+          height: 42.h,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            itemCount: _categories.length,
+            separatorBuilder: (_, __) => SizedBox(width: 8.w),
+            itemBuilder: (context, index) {
+              final cat = _categories[index];
+              final isSelected = (_localCategory ?? 'All') == cat;
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _localCategory = isSelected ? 'All' : cat;
+                    _localSubtype = null;
+                  });
+                  _applyFilters();
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppColors.primary : AppColors.surface,
+                    borderRadius: BorderRadius.circular(14.r),
+                    border: Border.all(
+                      color: isSelected ? Colors.transparent : AppColors.border,
+                    ),
+                    boxShadow: isSelected ? [
+                      BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
+                    ] : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      ['All Listings', 'Coworking', 'Buy Residential', 'Buy Commercial', 'Rent Commercial'][index],
+                      style: AppTextStyles.small.copyWith(
+                        color: isSelected ? Colors.white : AppColors.textSecondary,
+                        fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        // Subtype chips when a specific category is selected
+        if (_localCategory != null && _localCategory != 'All') ...[
+          SizedBox(height: 8.h),
+          SizedBox(
+            height: 34.h,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(horizontal: 16.w),
+              itemCount: (_subtypes[_localCategory]?.length ?? 0) + 1,
+              separatorBuilder: (_, __) => SizedBox(width: 6.w),
+              itemBuilder: (context, index) {
+                final subtypes = _subtypes[_localCategory] ?? [];
+                final isAll = index == 0;
+                final sub = isAll ? null : subtypes[index - 1];
+                final isSelected = isAll ? _localSubtype == null : _localSubtype == sub;
+                final label = isAll ? 'All ${_localCategory!}' : sub!;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() => _localSubtype = isAll ? null : sub);
+                    _applyFilters();
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    decoration: BoxDecoration(
+                      color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : Colors.transparent,
+                      borderRadius: BorderRadius.circular(18.r),
+                      border: Border.all(
+                        color: isSelected ? AppColors.primary : AppColors.border,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        label,
+                        style: AppTextStyles.small.copyWith(
+                          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
               },
             ),
           ),
-          SizedBox(width: AppSpacing.sm.w),
-          GestureDetector(
-            onTap: () => setState(() => _showFilters = !_showFilters),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: 52.w,
-              height: 52.h,
-              decoration: BoxDecoration(
-                gradient: _showFilters
-                    ? const LinearGradient(
-                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
-                      )
-                    : null,
-                color: _showFilters ? null : AppColors.surface,
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(
-                  color: _showFilters ? Colors.transparent : AppColors.border,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+        ],
+      ],
+    );
+  }
+
+  Widget _buildAdvancedFilters() {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Budget row
+          Row(
+            children: [
+              Icon(Icons.currency_rupee_rounded, size: 16.w, color: AppColors.success),
+              SizedBox(width: 6.w),
+              Text('Max Budget', style: AppTextStyles.bodyMedium),
+              const Spacer(),
+              Text(
+                _budgetMax >= 100000 ? 'No Limit' : '₹${_budgetMax.toInt()}',
+                style: AppTextStyles.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
               ),
-              child: Icon(
-                Icons.tune_rounded,
-                size: 22.w,
-                color: _showFilters ? Colors.white : AppColors.textSecondary,
-              ),
+            ],
+          ),
+          SizedBox(height: 6.h),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: AppColors.primary,
+              inactiveTrackColor: AppColors.divider,
+              thumbColor: AppColors.primary,
+              overlayColor: AppColors.primary.withValues(alpha: 0.1),
             ),
+            child: Slider(
+              value: _budgetMax,
+              min: 0,
+              max: 500000,
+              divisions: 100,
+              onChanged: (v) => setState(() => _budgetMax = v),
+              onChangeEnd: (_) => _applyFilters(),
+            ),
+          ),
+          SizedBox(height: 12.h),
+
+          // Capacity badges
+          Row(
+            children: [
+              Icon(Icons.people_outline_rounded, size: 16.w, color: AppColors.textSecondary),
+              SizedBox(width: 6.w),
+              Text('Capacity', style: AppTextStyles.bodyMedium),
+            ],
+          ),
+          SizedBox(height: 6.h),
+          Row(
+            children: [
+              _buildCapacityChip('Any', 0),
+              SizedBox(width: 6.w),
+              _buildCapacityChip('1-10', 1),
+              SizedBox(width: 6.w),
+              _buildCapacityChip('10-50', 10),
+              SizedBox(width: 6.w),
+              _buildCapacityChip('50-150', 50),
+              SizedBox(width: 6.w),
+              _buildCapacityChip('150+', 150),
+            ],
+          ),
+          SizedBox(height: 12.h),
+
+          // Badge toggles
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: [
+              _buildBadgeToggle(
+                label: 'Verified Only',
+                icon: Icons.verified_rounded,
+                selected: _filterVerifiedOnly,
+                onToggle: () {
+                  setState(() => _filterVerifiedOnly = !_filterVerifiedOnly);
+                  _applyFilters();
+                },
+              ),
+              _buildBadgeToggle(
+                label: 'Featured',
+                icon: Icons.star_rounded,
+                selected: _filterFeaturedOnly,
+                onToggle: () {
+                  setState(() => _filterFeaturedOnly = !_filterFeaturedOnly);
+                  _applyFilters();
+                },
+              ),
+              _buildBadgeToggle(
+                label: 'Premium',
+                icon: Icons.workspace_premium_rounded,
+                selected: _filterPremiumOnly,
+                onToggle: () {
+                  setState(() => _filterPremiumOnly = !_filterPremiumOnly);
+                  _applyFilters();
+                },
+              ),
+            ],
+          ),
+          SizedBox(height: 12.h),
+
+          // Amenities grid
+          Text('Amenities', style: AppTextStyles.bodyMedium),
+          SizedBox(height: 6.h),
+          Wrap(
+            spacing: 8.w,
+            runSpacing: 8.h,
+            children: AppConstants.amenities.map((am) {
+              final selected = _selectedAmenities.contains(am);
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (selected) {
+                      _selectedAmenities.remove(am);
+                    } else {
+                      _selectedAmenities.add(am);
+                    }
+                  });
+                  _applyFilters();
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.background,
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: selected ? AppColors.primary : AppColors.border,
+                    ),
+                  ),
+                  child: Text(
+                    '$am ${selected ? "✓" : ""}',
+                    style: AppTextStyles.small.copyWith(
+                      color: selected ? AppColors.primary : AppColors.textSecondary,
+                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryChips() {
-    return BlocBuilder<CatalogBloc, CatalogState>(
-      builder: (context, state) {
-        return SizedBox(
-          height: 44.h,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: AppSpacing.screenPaddingResponsive(context),
-            itemCount: _categories.length + ((_selectedCategoryValue != null && _subtypes[_localCategory] != null) ? _subtypes[_localCategory]!.length : 0),
-            separatorBuilder: (_, __) => SizedBox(width: AppSpacing.sm.w),
-            itemBuilder: (context, index) {
-              if (index < _categories.length) {
-                final cat = _categories[index];
-                final isSelected = (_localCategory ?? 'All') == cat;
-                return ChipWidget(
-                  label: cat,
-                  isSelected: isSelected,
-                  onTap: () {
-                    setState(() {
-                      _localCategory = isSelected ? 'All' : cat;
-                      _localSubtype = null;
-                    });
-                    _applyFilters();
-                  },
-                );
-              }
-              final subIndex = index - _categories.length;
-              final subs = _subtypes[_localCategory] ?? [];
-              if (subIndex >= subs.length) return const SizedBox.shrink();
-              final sub = subs[subIndex];
-              final isSelected = _localSubtype == sub;
-              return ChipWidget(
-                label: sub,
-                isSelected: isSelected,
-                onTap: () {
-                  setState(() => _localSubtype = isSelected ? null : sub);
-                  _applyFilters();
-                },
-              );
-            },
-          ),
-        );
+  Widget _buildCapacityChip(String label, int value) {
+    final isSelected = _capacityFilter == value;
+    return GestureDetector(
+      onTap: () {
+        setState(() => _capacityFilter = value);
+        _applyFilters();
       },
-    );
-  }
-
-  Widget _buildLocationRow() {
-    return BlocBuilder<CatalogBloc, CatalogState>(
-      builder: (context, state) {
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth > 500;
-            return Padding(
-              padding: AppSpacing.screenPaddingResponsive(context),
-              child: isWide
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: CustomDropdown(
-                            value: _localCountry ?? state.country,
-                            items: ['All', ...LocationUtils.getCountries()],
-                            label: 'Country',
-                            prefixIcon: Icons.public_rounded,
-                            onChanged: (v) {
-                              setState(() {
-                                _localCountry = v == 'All' ? null : v;
-                                _localState = null;
-                                _localCity = null;
-                              });
-                              _applyFilters();
-                            },
-                          ),
-                        ),
-                        if ((_localCountry ?? state.country) != null) ...[
-                          SizedBox(width: AppSpacing.sm.w),
-                          Expanded(
-                            child: CustomDropdown(
-                              value: _localState ?? state.state,
-                              items: LocationUtils.getStates(_localCountry ?? state.country!),
-                              label: 'State',
-                              prefixIcon: Icons.location_city_rounded,
-                              onChanged: (v) {
-                                setState(() {
-                                  _localState = v;
-                                  _localCity = null;
-                                });
-                                _applyFilters();
-                              },
-                            ),
-                          ),
-                        ],
-                        if ((_localState ?? state.state) != null && (_localState ?? state.state)!.isNotEmpty) ...[
-                          SizedBox(width: AppSpacing.sm.w),
-                          Expanded(
-                            child: CustomDropdown(
-                              value: _localCity ?? state.city,
-                              items: LocationUtils.getCities(
-                                _localCountry ?? state.country!,
-                                _localState ?? state.state!,
-                              ),
-                              label: LocationUtils.isIndia(_localCountry ?? state.country!) ? 'Area' : 'City',
-                              prefixIcon: Icons.map_rounded,
-                              onChanged: (v) {
-                                setState(() => _localCity = v);
-                                _applyFilters();
-                              },
-                            ),
-                          ),
-                        ],
-                      ],
-                    )
-                  : Column(
-                      children: [
-                        CustomDropdown(
-                          value: _localCountry ?? state.country,
-                          items: ['All', ...LocationUtils.getCountries()],
-                          label: 'Country',
-                          prefixIcon: Icons.public_rounded,
-                          onChanged: (v) {
-                            setState(() {
-                              _localCountry = v == 'All' ? null : v;
-                              _localState = null;
-                              _localCity = null;
-                            });
-                            _applyFilters();
-                          },
-                        ),
-                        if ((_localCountry ?? state.country) != null) ...[
-                          SizedBox(height: AppSpacing.sm.h),
-                          CustomDropdown(
-                            value: _localState ?? state.state,
-                            items: LocationUtils.getStates(_localCountry ?? state.country!),
-                            label: 'State',
-                            prefixIcon: Icons.location_city_rounded,
-                            onChanged: (v) {
-                              setState(() {
-                                _localState = v;
-                                _localCity = null;
-                              });
-                              _applyFilters();
-                            },
-                          ),
-                        ],
-                        if ((_localState ?? state.state) != null && (_localState ?? state.state)!.isNotEmpty) ...[
-                          SizedBox(height: AppSpacing.sm.h),
-                          CustomDropdown(
-                            value: _localCity ?? state.city,
-                            items: LocationUtils.getCities(
-                              _localCountry ?? state.country!,
-                              _localState ?? state.state!,
-                            ),
-                            label: LocationUtils.isIndia(_localCountry ?? state.country!) ? 'Area' : 'City',
-                            prefixIcon: Icons.map_rounded,
-                            onChanged: (v) {
-                              setState(() => _localCity = v);
-                              _applyFilters();
-                            },
-                          ),
-                        ],
-                      ],
-                    ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildFiltersPanel() {
-    return Padding(
-      padding: AppSpacing.screenPaddingResponsive(context),
       child: Container(
-        padding: EdgeInsets.all(AppSpacing.lg.w),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
-          border: Border.all(color: AppColors.border),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(
+            color: isSelected ? AppColors.primary : AppColors.border,
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(Icons.tune_rounded, size: 18.w, color: AppColors.primary),
-                SizedBox(width: AppSpacing.sm.w),
-                Text(
-                  'Filters',
-                  style: GoogleFonts.inter(
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () {
-                    setState(() {
-                      _localCategory = null;
-                      _localSubtype = null;
-                      _localCountry = null;
-                      _localState = null;
-                      _localCity = null;
-                    });
-                    context.read<CatalogBloc>().add(const CatalogClearFilters());
-                  },
-                  child: Text(
-                    'Clear All',
-                    style: GoogleFonts.inter(
-                      fontSize: 13.sp,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.md.h),
-            Wrap(
-              spacing: AppSpacing.sm.w,
-              runSpacing: AppSpacing.sm.h,
-              children: [
-                _buildFilterChip('Verified Only', Icons.verified_rounded),
-                _buildFilterChip('Featured', Icons.star_rounded),
-                _buildFilterChip('Premium', Icons.workspace_premium_rounded),
-              ],
-            ),
-          ],
+        child: Text(
+          label,
+          style: AppTextStyles.small.copyWith(
+            color: isSelected ? AppColors.primary : AppColors.textSecondary,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildFilterChip(String label, IconData icon) {
-    return FilterChip(
-      label: Text(
-        label,
-        style: GoogleFonts.inter(fontSize: 12.sp),
+  Widget _buildBadgeToggle({
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onToggle,
+  }) {
+    return GestureDetector(
+      onTap: onToggle,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+        decoration: BoxDecoration(
+          color: selected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.background,
+          borderRadius: BorderRadius.circular(8.r),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14.w, color: selected ? AppColors.primary : AppColors.textHint),
+            SizedBox(width: 4.w),
+            Text(label, style: AppTextStyles.small.copyWith(
+              color: selected ? AppColors.primary : AppColors.textSecondary,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+            )),
+          ],
+        ),
       ),
-      avatar: Icon(icon, size: 16.w),
-      selected: false,
-      onSelected: (_) {},
-      selectedColor: AppColors.primary.withValues(alpha: 0.1),
-      checkmarkColor: AppColors.primary,
     );
   }
 
@@ -510,16 +663,16 @@ class _CatalogPageState extends State<CatalogPage> {
             : 1;
         return GridView.builder(
           padding: EdgeInsets.fromLTRB(
-            AppSpacing.responsivePadding(context).w,
-            AppSpacing.sm.h,
-            AppSpacing.responsivePadding(context).w,
-            state.comparedProperties.isNotEmpty ? 160.h : 80.h,
+            16.w,
+            0,
+            16.w,
+            state.comparedProperties.isNotEmpty ? 120.h : 24.h,
           ),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: crossAxisCount,
-            crossAxisSpacing: AppSpacing.md.w,
-            mainAxisSpacing: AppSpacing.md.h,
-            childAspectRatio: 0.75,
+            crossAxisSpacing: 12.w,
+            mainAxisSpacing: 12.h,
+            childAspectRatio: 0.72,
           ),
           itemCount: state.properties.length,
           itemBuilder: (context, index) {
@@ -550,39 +703,28 @@ class _CatalogPageState extends State<CatalogPage> {
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.xxxl.w),
+        padding: EdgeInsets.all(32.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 80.w,
-              height: 80.w,
+              width: 72.w,
+              height: 72.w,
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.search_off_rounded,
-                size: 36.w,
-                color: AppColors.primary,
-              ),
+              child: Icon(Icons.search_off_rounded, size: 36.w, color: AppColors.primary),
             ),
-            SizedBox(height: AppSpacing.lg.h),
+            16.verticalSpace,
             Text(
               'No Spaces Found',
-              style: GoogleFonts.inter(
-                fontSize: 18.sp,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimary,
-              ),
+              style: AppTextStyles.h3,
             ),
-            SizedBox(height: AppSpacing.sm.h),
+            8.verticalSpace,
             Text(
               'Try adjusting your search or filters',
-              style: GoogleFonts.inter(
-                fontSize: 14.sp,
-                color: AppColors.textSecondary,
-              ),
+              style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],

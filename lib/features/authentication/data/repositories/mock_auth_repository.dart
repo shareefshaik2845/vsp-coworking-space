@@ -20,15 +20,15 @@ class MockAuthRepository implements AuthRepository {
   UserProfile loginWithGoogle() {
     _currentUser = UserProfile(
       id: 'user_google_001',
-      firstName: 'Kunal',
-      lastName: 'Shah',
-      name: 'Kunal Shah',
-      email: 'kunal.shah@gmail.com',
-      phone: '+91-9876543200',
+      firstName: 'Shaik',
+      lastName: 'Shareef',
+      name: 'Shaik Shareef',
+      email: 'shareefshaik2845@gmail.com',
+      phone: '8106384830',
       role: UserRole.user,
       country: 'India',
       city: 'Mumbai',
-      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Kunal',
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Shaik',
       createdAt: DateTime.now().toIso8601String(),
     );
     return _currentUser!;

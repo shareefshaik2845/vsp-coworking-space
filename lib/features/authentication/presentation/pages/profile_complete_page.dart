@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../bloc/auth_bloc.dart';
 
 class ProfileCompletePage extends StatefulWidget {
@@ -46,9 +48,9 @@ class _ProfileCompletePageState extends State<ProfileCompletePage>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
+              Color(0xFF0F0A2E),
               Color(0xFF1E1B4B),
               Color(0xFF312E81),
-              Color(0xFF0F0A2E),
             ],
           ),
         ),
@@ -57,52 +59,42 @@ class _ProfileCompletePageState extends State<ProfileCompletePage>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 56.w,
-                height: 56.w,
+                width: 64.w,
+                height: 64.w,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF059669).withValues(alpha: 0.25),
+                  color: AppColors.success.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFF059669).withValues(alpha: 0.2),
-                  ),
+                  border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.check_rounded,
-                  size: 28,
-                  color: Color(0xFF34D399),
+                  size: 32.w,
+                  color: AppColors.success,
                 ),
               ),
               20.verticalSpace,
               Text(
-                'Identity Fully Verified',
-                style: TextStyle(
-                  fontSize: 20.sp,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                  letterSpacing: 0.5,
-                ),
+                'Welcome Aboard!',
+                style: AppTextStyles.h1.copyWith(color: Colors.white),
               ),
               8.verticalSpace,
               Text(
-                'Configuring live dashboard workspace settings... Welcome to CoSpace.',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: const Color(0xFF94A3B8),
-                ),
+                'Your identity has been verified.\nSetting up your workspace...',
+                style: AppTextStyles.body.copyWith(color: AppColors.textHint),
                 textAlign: TextAlign.center,
               ),
-              20.verticalSpace,
+              24.verticalSpace,
               AnimatedBuilder(
                 animation: _pulseController,
                 builder: (context, child) {
                   return Container(
-                    width: 64.w,
-                    height: 4.h,
+                    width: 120.w,
+                    height: 3.h,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF6366F1).withValues(
+                      borderRadius: BorderRadius.circular(2.r),
+                      color: AppColors.primary.withValues(
                         alpha: 0.3 + (_pulseController.value * 0.7),
                       ),
-                      borderRadius: BorderRadius.circular(2.r),
                     ),
                   );
                 },

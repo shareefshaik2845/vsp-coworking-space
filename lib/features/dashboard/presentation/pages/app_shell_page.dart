@@ -21,8 +21,14 @@ class AppShellPage extends StatelessWidget {
     final currentIndex = _getCurrentIndex(location);
 
     return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) => previous.user?.role != current.user?.role,
+      listenWhen: (previous, current) =>
+        previous.user?.role != current.user?.role ||
+        previous.isAuthenticated != current.isAuthenticated,
       listener: (context, state) {
+        if (!state.isAuthenticated) {
+          context.go('/auth');
+          return;
+        }
         if (state.user?.role == UserRole.superAdmin) {
           context.go(RouteNames.adminDashboard);
         } else {

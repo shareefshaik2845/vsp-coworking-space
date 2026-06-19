@@ -1,8 +1,8 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:google_fonts/google_fonts.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_text_styles.dart';
 
 class SearchWidget extends StatelessWidget {
   final TextEditingController? controller;
@@ -37,16 +37,10 @@ class SearchWidget extends StatelessWidget {
           child: TextField(
             controller: controller,
             onChanged: onChanged,
-            style: GoogleFonts.inter(
-              fontSize: 14.sp,
-              color: AppColors.textPrimary,
-            ),
+            style: AppTextStyles.body,
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: GoogleFonts.inter(
-                fontSize: 14.sp,
-                color: AppColors.textHint,
-              ),
+              hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textHint),
               prefixIcon: Icon(
                 Icons.search_rounded,
                 color: AppColors.textHint,

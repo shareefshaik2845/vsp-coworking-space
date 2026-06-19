@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../bloc/auth_bloc.dart';
 
 class AuthChoicePage extends StatelessWidget {
@@ -12,64 +14,48 @@ class AuthChoicePage extends StatelessWidget {
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        color: const Color(0xFF0F172A),
-        child: Center(
-          child: Container(
-            margin: EdgeInsets.symmetric(horizontal: 16.w),
-            constraints: BoxConstraints(maxWidth: 380.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF020617),
-              borderRadius: BorderRadius.circular(24.r),
-              border: Border.all(color: const Color(0xFF1E293B)),
-            ),
-            child: Padding(
-              padding: EdgeInsets.all(24.w),
+        color: AppColors.surface,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
+                    width: 56.w,
+                    height: 56.w,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E1B4B).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(50.r),
-                      border: Border.all(
-                        color: const Color(0xFF3730A3).withValues(alpha: 0.4),
+                      gradient: const LinearGradient(
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
+                      borderRadius: BorderRadius.circular(16.r),
                     ),
-                    child: Text(
-                      'SECURE AUTHORIZATION',
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF818CF8),
-                        fontFamily: 'monospace',
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ),
-                  16.verticalSpace,
-                  Text(
-                    'VSP Global Portal Login',
-                    style: TextStyle(
-                      fontSize: 20.sp,
-                      fontWeight: FontWeight.bold,
+                    child: Icon(
+                      Icons.business_rounded,
+                      size: 28.w,
                       color: Colors.white,
                     ),
                   ),
-                  8.verticalSpace,
+                  24.verticalSpace,
                   Text(
-                    'Access verified coworking and property listings.',
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      color: const Color(0xFF94A3B8),
-                    ),
+                    'Welcome to VSP CoSpace',
+                    style: AppTextStyles.h2,
                     textAlign: TextAlign.center,
                   ),
-                  24.verticalSpace,
+                  8.verticalSpace,
+                  Text(
+                    'Sign in to access premium coworking\nand commercial property listings.',
+                    style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+                    textAlign: TextAlign.center,
+                  ),
+                  32.verticalSpace,
                   _SocialButton(
                     icon: Icons.g_mobiledata_rounded,
-                    iconColor: const Color(0xFFF87171),
-                    label: 'Sign In with Google ID',
+                    iconColor: const Color(0xFFEA4335),
+                    label: 'Continue with Google',
                     onTap: () {
                       context.read<AuthBloc>().add(const AuthLoginWithGoogle());
                     },
@@ -77,71 +63,51 @@ class AuthChoicePage extends StatelessWidget {
                   12.verticalSpace,
                   _SocialButton(
                     icon: Icons.apple_rounded,
-                    iconColor: const Color(0xFFC7D2FE),
-                    label: 'Apple Secure Keychain',
+                    iconColor: AppColors.textPrimary,
+                    label: 'Continue with Apple',
                     onTap: () {
                       context.read<AuthBloc>().add(const AuthLoginWithApple());
                     },
                   ),
-                  16.verticalSpace,
+                  20.verticalSpace,
                   Row(
                     children: [
-                      Expanded(child: Divider(color: const Color(0xFF1E293B))),
+                      const Expanded(child: Divider()),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 12.w),
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
                         child: Text(
-                          'Or Register Email',
-                          style: TextStyle(
-                            fontSize: 9.sp,
-                            color: const Color(0xFF64748B),
-                            letterSpacing: 2,
-                            fontFamily: 'monospace',
-                          ),
+                          'or',
+                          style: AppTextStyles.caption.copyWith(fontSize: 13.sp),
                         ),
                       ),
-                      Expanded(child: Divider(color: const Color(0xFF1E293B))),
+                      const Expanded(child: Divider()),
                     ],
                   ),
-                  16.verticalSpace,
+                  20.verticalSpace,
                   SizedBox(
                     width: double.infinity,
-                    height: 44.h,
-                    child: ElevatedButton(
+                    height: 48.h,
+                    child: OutlinedButton(
                       onPressed: () {
                         context.read<AuthBloc>().add(const AuthGoToRegister());
                       },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF4F46E5),
-                        foregroundColor: Colors.white,
-                        elevation: 8,
-                        shadowColor: const Color(0xFF4F46E5).withValues(alpha: 0.15),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.textPrimary,
+                        side: BorderSide(color: AppColors.border),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.email_outlined, size: 14.w),
-                          8.horizontalSpace,
-                          Text(
-                            'Create Workspace Account',
-                            style: TextStyle(
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        'Create an Account',
+                        style: AppTextStyles.buttonSmall.copyWith(color: AppColors.textPrimary),
                       ),
                     ),
                   ),
-                  16.verticalSpace,
+                  24.verticalSpace,
                   Text(
-                    'Protecting system roles: Super Admin & General Users only',
-                    style: TextStyle(
-                      fontSize: 10.sp,
-                      color: const Color(0xFF64748B),
-                    ),
+                    'By continuing, you agree to our Terms of Service\nand Privacy Policy.',
+                    style: AppTextStyles.caption.copyWith(fontSize: 11.sp),
                     textAlign: TextAlign.center,
                   ),
                 ],
@@ -171,28 +137,25 @@ class _SocialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 44.h,
+      height: 48.h,
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
-          backgroundColor: const Color(0xFF0F172A),
-          foregroundColor: Colors.white,
-          side: const BorderSide(color: Color(0xFF1E293B)),
+          foregroundColor: AppColors.textPrimary,
+          side: BorderSide(color: AppColors.border),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12.r),
           ),
+          backgroundColor: AppColors.surface,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 14.w, color: iconColor),
-            8.horizontalSpace,
+            Icon(icon, size: 20.w, color: iconColor),
+            SizedBox(width: 12.w),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 12.sp,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.bodyMedium,
             ),
           ],
         ),

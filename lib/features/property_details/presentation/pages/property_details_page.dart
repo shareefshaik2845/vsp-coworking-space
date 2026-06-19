@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart';
+﻿import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/responsive.dart';
@@ -67,10 +67,7 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     }
   }
 
-  double get _discountAmount {
-    return 0;
-  }
-
+  double get _discountAmount => 0;
   double get _subtotal => _rawSubtotal - _discountAmount;
   double get _taxes => (_subtotal * 0.18).roundToDouble();
   double get _totalAmount => _subtotal + _taxes;
@@ -78,18 +75,13 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
   bool get _isUSD => widget.property.country == 'USA';
   String get _currencySymbol => _isUSD ? '\$' : '₹';
 
-  void _handleProceedBooking() {
-    _showPaymentModal(context);
-  }
+  void _handleProceedBooking() => _showPaymentModal(context);
 
   void _handleInquirySubmit() {
     setState(() => _submittingInquiry = true);
     Future.delayed(const Duration(milliseconds: 1100), () {
       if (!mounted) return;
-      setState(() {
-        _submittingInquiry = false;
-        _inquirySuccess = true;
-      });
+      setState(() { _submittingInquiry = false; _inquirySuccess = true; });
     });
   }
 
@@ -97,7 +89,7 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       builder: (_) => _BookingSummaryModal(
         property: widget.property,
         bookingConfig: BookingConfig(
@@ -136,15 +128,10 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
             bookingDate: DateTime.now().toIso8601String().split('T').first,
             qrCodeValue: Formatters.formatQrCode(widget.property.id, bookingId),
           );
-
           context.read<BookingBloc>().add(BookingCreate(booking: booking));
-
           Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => _BookingConfirmationScreen(
-                booking: booking,
-                property: widget.property,
-              ),
+              builder: (_) => _BookingConfirmationScreen(booking: booking, property: widget.property),
             ),
           );
         },
@@ -161,22 +148,28 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(AppSpacing.responsivePadding(context).w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildBackButton(context),
-              Responsive.spacingM.verticalSpace,
               _buildImageGallery(images),
-              Responsive.spacingL.verticalSpace,
-              _buildDescriptionCard(property),
-              Responsive.spacingM.verticalSpace,
-              _buildAmenitiesCard(property),
-              Responsive.spacingM.verticalSpace,
-              _buildOwnerCard(property),
-              Responsive.spacingM.verticalSpace,
-              if (_isBuyProperty) _buildInquiryForm(property) else _buildBookingForm(property),
-              80.verticalSpace,
+              Padding(
+                padding: EdgeInsets.all(16.w),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildTitleSection(property),
+                    16.verticalSpace,
+                    _buildDescriptionSection(property),
+                    16.verticalSpace,
+                    _buildAmenitiesSection(property),
+                    16.verticalSpace,
+                    _buildOwnerSection(property),
+                    16.verticalSpace,
+                    if (_isBuyProperty) _buildInquiryForm(property) else _buildBookingForm(property),
+                    80.verticalSpace,
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -184,117 +177,105 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     );
   }
 
-  Widget _buildBackButton(BuildContext context) {
-    return GestureDetector(
-      onTap: () => Navigator.pop(context),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: AppSpacing.sm.h),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Icon(CupertinoIcons.back, size: 16.w, color: AppColors.textSecondary),
-            ),
-            SizedBox(width: AppSpacing.sm.w),
-            Text(
-              'Back',
-              style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildImageGallery(List<String> images) {
-    return Container(
-      padding: EdgeInsets.all(AppSpacing.lg.w),
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
-        border: Border.all(color: AppColors.border),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
-        ],
-      ),
-      child: Column(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
-            child: SizedBox(
-              height: Responsive.imageHeight(context).h,
-              width: double.infinity,
-              child: Stack(
-                children: [
-                  Image.network(
-                    images[_activeImageIndex],
-                    fit: BoxFit.cover,
-                    width: double.infinity,
-                    height: double.infinity,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: const Color(0xFFF1F5F9),
-                      child: Icon(Icons.image, size: 48.w, color: const Color(0xFF94A3B8)),
+    return Column(
+      children: [
+        ClipRRect(
+          child: SizedBox(
+            height: 280.h,
+            width: double.infinity,
+            child: Stack(
+              children: [
+                Image.network(
+                  images[_activeImageIndex],
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (_, __, ___) => Container(
+                    color: AppColors.divider,
+                    child: Icon(Icons.image, size: 48.w, color: AppColors.textHint),
+                  ),
+                ),
+                Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Colors.transparent, Colors.black38],
                     ),
                   ),
-                  Positioned(
-                    bottom: 12.h,
-                    left: 12.w,
+                ),
+                Positioned(
+                  top: 16.h,
+                  left: 16.w,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                      padding: EdgeInsets.all(10.w),
                       decoration: BoxDecoration(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(8.r),
+                        color: Colors.white.withValues(alpha: 0.9),
+                        shape: BoxShape.circle,
                       ),
-                      child: Text(
-                        _isUSD ? 'Austin & Michigan Portfolio' : 'Metropolitan Premium Tier',
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
+                      child: Icon(CupertinoIcons.back, size: 18.w, color: AppColors.textPrimary),
                     ),
                   ),
-                ],
-              ),
+                ),
+                Positioned(
+                  bottom: 16.h,
+                  left: 16.w,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(20.r),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(Icons.image_outlined, size: 14.w, color: Colors.white),
+                        SizedBox(width: 6.w),
+                        Text(
+                          '${_activeImageIndex + 1} / ${images.length}',
+                          style: TextStyle(fontSize: 12.sp, color: Colors.white, fontWeight: FontWeight.w500),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (images.length > 1) ...[
-            12.verticalSpace,
-            SizedBox(
-              height: Responsive.isMobile(context) ? 60.h : 72.h,
+        ),
+        if (images.length > 1)
+          Container(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: SizedBox(
+              height: 56.h,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 itemCount: images.length,
                 separatorBuilder: (_, __) => 8.horizontalSpace,
                 itemBuilder: (context, index) {
                   final isActive = index == _activeImageIndex;
                   return GestureDetector(
                     onTap: () => setState(() => _activeImageIndex = index),
-                    child: Container(
-                      width: 96.w,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: 72.w,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8.r),
+                        borderRadius: BorderRadius.circular(10.r),
                         border: Border.all(
-                          color: isActive ? const Color(0xFF6366F1) : const Color(0xFFE2E8F0),
+                          color: isActive ? AppColors.primary : AppColors.border,
                           width: isActive ? 2 : 1,
                         ),
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(7.r),
+                        borderRadius: BorderRadius.circular(9.r),
                         child: Image.network(
                           images[index],
                           fit: BoxFit.cover,
                           width: double.infinity,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: const Color(0xFFF1F5F9),
-                          ),
+                          errorBuilder: (_, __, ___) => Container(color: AppColors.divider),
                         ),
                       ),
                     ),
@@ -302,126 +283,116 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
                 },
               ),
             ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildTitleSection(Property property) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            _buildTag(property.category.value.replaceAll('_', ' '), AppColors.primary.withValues(alpha: 0.1), AppColors.primary),
+            SizedBox(width: 8.w),
+            _buildTag(property.subtype, AppColors.divider, AppColors.textSecondary),
           ],
-        ],
+        ),
+        12.verticalSpace,
+        Text(property.name, style: AppTextStyles.h2),
+        8.verticalSpace,
+        Row(
+          children: [
+            Icon(Icons.location_on_outlined, size: 16.w, color: AppColors.textSecondary),
+            SizedBox(width: 4.w),
+            Expanded(
+              child: Text(
+                '${property.address}, ${property.area.isNotEmpty ? '${property.area}, ' : ''}${property.city}, ${property.state}',
+                style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+              ),
+            ),
+          ],
+        ),
+        8.verticalSpace,
+        Row(
+          children: [
+            Icon(Icons.star_rounded, size: 18.w, color: AppColors.warning),
+            SizedBox(width: 4.w),
+            Text(property.rating.toString(), style: AppTextStyles.subtitle),
+            SizedBox(width: 4.w),
+            Text('(${property.reviewsCount} reviews)', style: AppTextStyles.caption),
+            const Spacer(),
+            Text(
+              Formatters.formatPrice(property.price, property.country),
+              style: AppTextStyles.price,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTag(String text, Color bg, Color textColor) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6.r)),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.w600, color: textColor),
       ),
     );
   }
 
-  Widget _buildDescriptionCard(Property property) {
+  Widget _buildDescriptionSection(Property property) {
     return Container(
-      padding: EdgeInsets.all(AppSpacing.lg.w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: AppSpacing.sm.w,
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-                child: Text(
-                  property.category.value.replaceAll('_', ' '),
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-                child: Text(
-                  property.subtype,
-                  style: TextStyle(
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textSecondary,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          AppSpacing.md.verticalSpace,
-          Text(
-            property.name,
-            style: AppTextStyles.title,
-          ),
-          AppSpacing.sm.verticalSpace,
-          Row(
-            children: [
-              Icon(Icons.location_on_outlined, size: 15.w, color: AppColors.primary),
-              SizedBox(width: AppSpacing.xs.w),
-              Expanded(
-                child: Text(
-                  '${property.address}, ${property.area.isNotEmpty ? '${property.area}, ' : ''}${property.city}, ${property.state}',
-                  style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
-                ),
-              ),
-            ],
-          ),
-          AppSpacing.md.verticalSpace,
-          Text(
-            property.description,
-            style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, height: 1.5),
-          ),
+          Text('About this space', style: AppTextStyles.subtitle),
+          8.verticalSpace,
+          Text(property.description, style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, height: 1.6)),
         ],
       ),
     );
   }
 
-  Widget _buildAmenitiesCard(Property property) {
+  Widget _buildAmenitiesSection(Property property) {
     return Container(
-      padding: EdgeInsets.all(AppSpacing.lg.w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd.r),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Amenities & Facilities',
-            style: AppTextStyles.subtitle,
-          ),
-          AppSpacing.sm.verticalSpace,
-          Divider(color: AppColors.divider),
-          AppSpacing.sm.verticalSpace,
+          Text('Amenities', style: AppTextStyles.subtitle),
+          12.verticalSpace,
           Wrap(
-            spacing: AppSpacing.sm.w,
-            runSpacing: AppSpacing.sm.h,
+            spacing: 8.w,
+            runSpacing: 8.h,
             children: property.amenities.map((amenity) {
               return Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
                 decoration: BoxDecoration(
                   color: AppColors.background,
-                  borderRadius: BorderRadius.circular(8.r),
+                  borderRadius: BorderRadius.circular(10.r),
                   border: Border.all(color: AppColors.border.withValues(alpha: 0.5)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_box, size: 14.w, color: AppColors.success),
-                    SizedBox(width: AppSpacing.xs.w),
-                    Text(
-                      amenity,
-                      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
-                    ),
+                    Icon(Icons.check_circle_outline, size: 14.w, color: AppColors.success),
+                    SizedBox(width: 6.w),
+                    Text(amenity, style: AppTextStyles.caption),
                   ],
                 ),
               );
@@ -432,49 +403,27 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     );
   }
 
-  Widget _buildOwnerCard(Property property) {
+  Widget _buildOwnerSection(Property property) {
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Direct Listing Owner / Advisor',
-                style: TextStyle(
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF0F172A),
-                ),
-              ),
-              Container(
-                width: 10.w,
-                height: 10.w,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ],
-          ),
-          12.verticalSpace,
-          Divider(color: const Color(0xFFF1F5F9)),
+          Text('Hosted by', style: AppTextStyles.subtitle),
           12.verticalSpace,
           Row(
             children: [
               CircleAvatar(
-                radius: 22.w,
-                backgroundColor: const Color(0xFF6366F1),
+                radius: 24.w,
+                backgroundColor: AppColors.primary,
                 child: Text(
                   property.ownerName.isNotEmpty ? property.ownerName[0].toUpperCase() : '?',
-                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
               ),
               12.horizontalSpace,
@@ -482,15 +431,8 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      property.ownerName,
-                      style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-                    ),
-                    2.verticalSpace,
-                    Text(
-                      property.ownerEmail,
-                      style: TextStyle(fontSize: 11.sp, color: const Color(0xFF6366F1)),
-                    ),
+                    Text(property.ownerName, style: AppTextStyles.bodyMedium),
+                    Text(property.ownerEmail, style: AppTextStyles.caption.copyWith(color: AppColors.primary)),
                   ],
                 ),
               ),
@@ -502,26 +444,16 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () {},
-                  icon: Icon(Icons.phone, size: 14.w, color: const Color(0xFF6366F1)),
-                  label: Text('Call Adv', style: TextStyle(fontSize: 12.sp, color: const Color(0xFF334155))),
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 10.h),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-                    side: BorderSide(color: const Color(0xFFE2E8F0)),
-                  ),
+                  icon: Icon(Icons.phone, size: 14.w),
+                  label: Text('Call', style: AppTextStyles.bodyMedium),
                 ),
               ),
               8.horizontalSpace,
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () {},
-                  icon: Icon(Icons.email_outlined, size: 14.w, color: const Color(0xFF6366F1)),
-                  label: Text('Email Owner', style: TextStyle(fontSize: 12.sp, color: const Color(0xFF334155))),
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(vertical: 10.h),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-                    side: BorderSide(color: const Color(0xFFE2E8F0)),
-                  ),
+                  icon: Icon(Icons.email_outlined, size: 14.w),
+                  label: Text('Email', style: AppTextStyles.bodyMedium),
                 ),
               ),
             ],
@@ -533,43 +465,18 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
 
   Widget _buildInquiryForm(Property property) {
     return Container(
-      padding: EdgeInsets.all(Responsive.padding(context).w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Responsive.isMobile(context) ? 16.r : 24.r),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 4)),
-        ],
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFECFDF5),
-              borderRadius: BorderRadius.circular(6.r),
-            ),
-            child: Text(
-              'Direct Sales Offer',
-              style: TextStyle(
-                fontSize: 10.sp,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF059669),
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
+          _buildTag('Direct Sales', AppColors.success.withValues(alpha: 0.1), AppColors.success),
           8.verticalSpace,
-          Text(
-            'Inquire & Schedule Site Visit',
-            style: TextStyle(
-              fontSize: 16.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F172A),
-            ),
-          ),
+          Text('Inquire & Schedule Visit', style: AppTextStyles.subtitle),
           16.verticalSpace,
           if (_inquirySuccess)
             _buildInquirySuccess()
@@ -580,33 +487,13 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
             16.verticalSpace,
             _buildInquiryMessageField(),
             16.verticalSpace,
-            _buildPricingPreview(property),
-            16.verticalSpace,
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _submittingInquiry ? null : _handleInquirySubmit,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1),
-                  foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: 12.h),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                  elevation: 0,
-                ),
                 child: _submittingInquiry
-                    ? SizedBox(
-                        width: 16.w,
-                        height: 16.w,
-                        child: CircularProgressIndicator(strokeWidth: 2.w, color: Colors.white),
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.send, size: 14.w),
-                          8.horizontalSpace,
-                          Text('Submit Official Inquiry Interest', style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
+                    ? SizedBox(width: 16.w, height: 16.w, child: CircularProgressIndicator(strokeWidth: 2.w, color: Colors.white))
+                    : Text('Submit Inquiry', style: AppTextStyles.button),
               ),
             ),
           ],
@@ -619,32 +506,22 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return Column(
       children: [
         Container(
-          width: 48.w,
-          height: 48.w,
-          decoration: BoxDecoration(
-            color: const Color(0xFFECFDF5),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(Icons.check, color: const Color(0xFF059669), size: 24.w),
+          width: 56.w, height: 56.w,
+          decoration: BoxDecoration(color: AppColors.success.withValues(alpha: 0.1), shape: BoxShape.circle),
+          child: Icon(Icons.check, color: AppColors.success, size: 28.w),
         ),
         12.verticalSpace,
-        Text(
-          'Inquiry Lead Logged Successfully',
-          style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-        ),
+        Text('Inquiry Submitted', style: AppTextStyles.subtitle),
         8.verticalSpace,
         Text(
-          'Our relationship architect will call you on your registered cell number to arrange the site inspection.',
-          style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B)),
+          'Our team will contact you shortly to arrange a site visit.',
+          style: AppTextStyles.caption,
           textAlign: TextAlign.center,
         ),
         16.verticalSpace,
         TextButton(
-          onPressed: () => setState(() {
-            _inquirySuccess = false;
-            _inquiryMessage = '';
-          }),
-          child: Text('Submit Another Query', style: TextStyle(fontSize: 12.sp)),
+          onPressed: () => setState(() { _inquirySuccess = false; _inquiryMessage = ''; }),
+          child: Text('Submit Another', style: AppTextStyles.bodyMedium.copyWith(color: AppColors.primary)),
         ),
       ],
     );
@@ -654,48 +531,32 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Preferred Date of Site Visit',
-          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-        ),
+        Text('Preferred Date', style: AppTextStyles.label),
         8.verticalSpace,
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 12.w),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.calendar_today_outlined, size: 14.w, color: const Color(0xFF94A3B8)),
-              8.horizontalSpace,
-              Expanded(
-                child: TextField(
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    border: InputBorder.none,
-                    hintText: _selectedDate,
-                    hintStyle: TextStyle(fontSize: 12.sp, color: const Color(0xFF1E293B)),
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 10.h),
-                  ),
-                  onTap: () async {
-                    final date = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 90)),
-                    );
-                    if (date != null) {
-                      setState(() {
-                        _selectedDate = date.toIso8601String().split('T').first;
-                      });
-                    }
-                  },
-                ),
-              ),
-            ],
+        InkWell(
+          onTap: () async {
+            final date = await showDatePicker(
+              context: context,
+              initialDate: DateTime.now(),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now().add(const Duration(days: 90)),
+            );
+            if (date != null) setState(() => _selectedDate = date.toIso8601String().split('T').first);
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.calendar_today_outlined, size: 16.w, color: AppColors.textHint),
+                SizedBox(width: 12.w),
+                Text(_selectedDate, style: AppTextStyles.body),
+              ],
+            ),
           ),
         ),
       ],
@@ -704,42 +565,35 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
 
   Widget _buildInquiryTypeSelector() {
     final types = [
-      {'key': 'site_visit', 'label': 'Site Inspection'},
-      {'key': 'pricing', 'label': 'Brochure / Pricing'},
-      {'key': 'negotiation', 'label': 'Bid Negotiation'},
-      {'key': 'general', 'label': 'General Info'},
+      {'key': 'site_visit', 'label': 'Site Visit'},
+      {'key': 'pricing', 'label': 'Pricing'},
+      {'key': 'negotiation', 'label': 'Negotiation'},
+      {'key': 'general', 'label': 'General'},
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Nature of Inquiry',
-          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-        ),
+        Text('Inquiry Type', style: AppTextStyles.label),
         8.verticalSpace,
         Wrap(
-          spacing: 8.w,
-          runSpacing: 8.h,
+          spacing: 8.w, runSpacing: 8.h,
           children: types.map((t) {
             final isSelected = _inquiryType == t['key'];
             return GestureDetector(
               onTap: () => setState(() => _inquiryType = t['key']!),
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 8.h),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF6366F1) : const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: isSelected ? const Color(0xFF6366F1) : const Color(0xFFE2E8F0),
-                  ),
+                  color: isSelected ? AppColors.primary : AppColors.background,
+                  borderRadius: BorderRadius.circular(10.r),
+                  border: Border.all(color: isSelected ? Colors.transparent : AppColors.border),
                 ),
                 child: Text(
                   t['label']!,
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    color: isSelected ? Colors.white : const Color(0xFF475569),
+                  style: AppTextStyles.small.copyWith(
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected ? Colors.white : AppColors.textSecondary,
                   ),
                 ),
               ),
@@ -754,24 +608,21 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Additional Message for Seller',
-          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-        ),
+        Text('Message', style: AppTextStyles.label),
         8.verticalSpace,
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
+            color: AppColors.background,
             borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppColors.border),
           ),
           child: TextField(
             maxLines: 3,
             decoration: InputDecoration(
               border: InputBorder.none,
-              hintText: 'Say something about your business needs or timing suitability...',
-              hintStyle: TextStyle(fontSize: 11.sp, color: const Color(0xFF94A3B8)),
-              contentPadding: EdgeInsets.all(12.w),
+              hintText: 'Tell us about your requirements...',
+              hintStyle: AppTextStyles.body.copyWith(color: AppColors.textHint),
+              contentPadding: EdgeInsets.all(14.w),
             ),
             onChanged: (v) => _inquiryMessage = v,
           ),
@@ -780,124 +631,35 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     );
   }
 
-  Widget _buildPricingPreview(Property property) {
-    return Container(
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-      ),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Lump-sum Quote:', style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-              Text(
-                '$_currencySymbol${_formatPrice(property.price)}',
-                style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-              ),
-            ],
-          ),
-          4.verticalSpace,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Registration taxes:', style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-              Text('Included on request', style: TextStyle(fontSize: 11.sp, color: const Color(0xFF6366F1))),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBookingForm(Property property) {
     return Container(
-      padding: EdgeInsets.all(Responsive.padding(context).w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Responsive.isMobile(context) ? 16.r : 24.r),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 4)),
-        ],
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFEEF2FF),
-              borderRadius: BorderRadius.circular(6.r),
-            ),
-            child: Text(
-              'Instant Scheduling Engine',
-              style: TextStyle(
-                fontSize: 10.sp,
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF4F46E5),
-                letterSpacing: 0.5,
-              ),
-            ),
-          ),
+          _buildTag('Instant Booking', AppColors.primary.withValues(alpha: 0.1), AppColors.primary),
           8.verticalSpace,
-          Text(
-            'Book Workspace Slot',
-            style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A)),
-          ),
+          Text('Book this workspace', style: AppTextStyles.subtitle),
           16.verticalSpace,
           _buildCalendarSelector(),
           16.verticalSpace,
           _buildDurationSelector(),
-          if (_selectedDuration == 'hourly') ...[
-            16.verticalSpace,
-            _buildSlotSelector(),
-          ],
+          if (_selectedDuration == 'hourly') ...[16.verticalSpace, _buildSlotSelector()],
           16.verticalSpace,
           _buildInvoiceSummary(),
           16.verticalSpace,
           SizedBox(
             width: double.infinity,
+            height: 48.h,
             child: ElevatedButton.icon(
               onPressed: _handleProceedBooking,
-              icon: const Icon(Icons.arrow_forward, size: 14),
-              label: Text(
-                'Lock Slot & Proceed to Pay',
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 14.h),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                elevation: 4,
-                shadowColor: const Color(0xFF6366F1).withValues(alpha: 0.3),
-              ),
-            ),
-          ),
-          12.verticalSpace,
-          Container(
-            padding: EdgeInsets.all(10.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(color: const Color(0xFFEFF6FF).withValues(alpha: 0.2)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.shield_outlined, size: 14.w, color: const Color(0xFF3B82F6)),
-                8.horizontalSpace,
-                Expanded(
-                  child: Text(
-                    'Instant reschedule or full Cancellation refunds up to 24 hours prior allowed under VSP assurance policy.',
-                    style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-                  ),
-                ),
-              ],
+              icon: Icon(Icons.arrow_forward, size: 16.w),
+              label: Text('Proceed to Payment', style: AppTextStyles.button),
             ),
           ),
         ],
@@ -909,19 +671,7 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '1. Choice Date Calendar',
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-            ),
-            Text(
-              _selectedDate,
-              style: TextStyle(fontSize: 12.sp, color: const Color(0xFF6366F1)),
-            ),
-          ],
-        ),
+        Text('Select Date', style: AppTextStyles.label),
         8.verticalSpace,
         Row(
           children: _calendarDates.map((item) {
@@ -930,35 +680,31 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
             return Expanded(
               child: GestureDetector(
                 onTap: isBlocked ? null : () => setState(() => _selectedDate = item['date']!),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
                   margin: EdgeInsets.symmetric(horizontal: 2.w),
                   padding: EdgeInsets.symmetric(vertical: 8.h),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF6366F1) :
-                        isBlocked ? const Color(0xFFF1F5F9) : const Color(0xFFF8FAFC),
+                    color: isSelected ? AppColors.primary : AppColors.background,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF6366F1) :
-                          isBlocked ? const Color(0xFFE2E8F0) : const Color(0xFFE2E8F0),
+                      color: isSelected ? Colors.transparent : AppColors.border,
                     ),
                   ),
                   child: Column(
                     children: [
                       Text(
                         item['label']!,
-                        style: TextStyle(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.bold,
-                          color: isSelected ? Colors.white :
-                              isBlocked ? const Color(0xFFCBD5E1) : const Color(0xFF475569),
+                        style: AppTextStyles.small.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: isSelected ? Colors.white : AppColors.textPrimary,
                         ),
                       ),
-                      2.verticalSpace,
                       Text(
-                        isBlocked ? 'Blocked' : 'Slots',
+                        isBlocked ? 'Blocked' : 'Open',
                         style: TextStyle(
-                          fontSize: 8.sp,
-                          color: isSelected ? Colors.white70 : const Color(0xFF94A3B8),
+                          fontSize: 9.sp,
+                          color: isSelected ? Colors.white70 : AppColors.textHint,
                         ),
                       ),
                     ],
@@ -983,10 +729,7 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '2. Select Rental Cycle',
-          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-        ),
+        Text('Duration', style: AppTextStyles.label),
         8.verticalSpace,
         Row(
           children: durations.map((d) {
@@ -994,23 +737,23 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
             return Expanded(
               child: GestureDetector(
                 onTap: () => setState(() => _selectedDuration = d['key']!),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
                   margin: EdgeInsets.symmetric(horizontal: 3.w),
                   padding: EdgeInsets.symmetric(vertical: 10.h),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF0F172A) : Colors.white,
+                    color: isSelected ? AppColors.secondary : AppColors.background,
                     borderRadius: BorderRadius.circular(12.r),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF0F172A) : const Color(0xFFE2E8F0),
+                      color: isSelected ? AppColors.secondary : AppColors.border,
                     ),
                   ),
                   child: Text(
                     d['label']!,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                      color: isSelected ? Colors.white : const Color(0xFF64748B),
+                    style: AppTextStyles.small.copyWith(
+                      fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                      color: isSelected ? Colors.white : AppColors.textSecondary,
                     ),
                   ),
                 ),
@@ -1026,18 +769,15 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          '3. Hour Slots Management Panel',
-          style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-        ),
+        Text('Available Slots', style: AppTextStyles.label),
         8.verticalSpace,
         SizedBox(
-          height: 180.h,
+          height: 160.h,
           child: GridView.count(
             crossAxisCount: 2,
-            childAspectRatio: 3.2,
-            crossAxisSpacing: 6.w,
-            mainAxisSpacing: 6.h,
+            childAspectRatio: 3.5,
+            crossAxisSpacing: 8.w,
+            mainAxisSpacing: 8.h,
             physics: const NeverScrollableScrollPhysics(),
             children: _slotsConfig.map((item) {
               final isSelected = _selectedSlot == item['value'];
@@ -1047,15 +787,14 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
 
               return GestureDetector(
                 onTap: canSelect ? () => setState(() => _selectedSlot = item['value']!) : null,
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFFEEF2FF) :
-                        (isBooked || isBlocked) ? const Color(0xFFF1F5F9) : const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(12.r),
+                    color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.background,
+                    borderRadius: BorderRadius.circular(10.r),
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF818CF8) :
-                          (isBooked || isBlocked) ? const Color(0xFFE2E8F0) : const Color(0xFFE2E8F0),
+                      color: isSelected ? AppColors.primary : AppColors.border,
                     ),
                   ),
                   child: Row(
@@ -1064,22 +803,18 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
                       Expanded(
                         child: Text(
                           item['label']!,
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            color: isSelected ? const Color(0xFF4F46E5) :
-                                (isBooked || isBlocked) ? const Color(0xFF94A3B8) : const Color(0xFF475569),
+                          style: AppTextStyles.small.copyWith(
+                            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                            color: isSelected ? AppColors.primary : AppColors.textPrimary,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Container(
-                        width: 6.w,
-                        height: 6.w,
+                        width: 6.w, height: 6.w,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: isBooked ? const Color(0xFFF43F5E) :
-                              isBlocked ? const Color(0xFFF59E0B) : const Color(0xFF10B981),
+                          color: isBooked ? AppColors.error : isBlocked ? AppColors.warning : AppColors.success,
                         ),
                       ),
                     ],
@@ -1095,94 +830,43 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
 
   Widget _buildInvoiceSummary() {
     return Container(
-      padding: EdgeInsets.all(Responsive.padding(context).w),
+      padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(Responsive.isMobile(context) ? 16.r : 24.r),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Property Manager & Ownership',
-            style: TextStyle(
-              fontSize: 9.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF64748B),
-              letterSpacing: 1.5,
-            ),
-          ),
-          12.verticalSpace,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Rate base option (${_selectedDuration.toUpperCase()})',
-                style: TextStyle(fontSize: 12.sp, color: const Color(0xFF64748B)),
-              ),
-              Text(
-                '$_currencySymbol${_formatPrice(_rawSubtotal)}',
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A)),
-              ),
-            ],
-          ),
+          _buildInvoiceRow('Base rate (${_selectedDuration.toUpperCase()})', '$_currencySymbol${_formatPrice(_rawSubtotal)}'),
           if (_discountAmount > 0) ...[
-            8.verticalSpace,
-            Container(
-              padding: EdgeInsets.all(8.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Free Plan (0% Discount)',
-                    style: TextStyle(fontSize: 11.sp, color: const Color(0xFF047857)),
-                  ),
-                  Text(
-                    '-$_currencySymbol${_formatPrice(_discountAmount)}',
-                    style: TextStyle(fontSize: 11.sp, color: const Color(0xFF047857)),
-                  ),
-                ],
-              ),
-            ),
+            4.verticalSpace,
+            _buildInvoiceRow('Discount', '-$_currencySymbol${_formatPrice(_discountAmount)}', valueColor: AppColors.success),
           ],
+          4.verticalSpace,
+          _buildInvoiceRow('GST (18%)', '$_currencySymbol${_formatPrice(_taxes)}'),
           8.verticalSpace,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Standard GST / taxes (18% calculated)',
-                style: TextStyle(fontSize: 12.sp, color: const Color(0xFF64748B)),
-              ),
-              Text(
-                '$_currencySymbol${_formatPrice(_taxes)}',
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF0F172A)),
-              ),
-            ],
-          ),
-          8.verticalSpace,
-          Divider(color: const Color(0xFFF1F5F9)),
+          Divider(color: AppColors.border, thickness: 1),
           4.verticalSpace,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Total Net Cost',
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-              ),
-              Text(
-                '$_currencySymbol${_formatPrice(_totalAmount)}',
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4F46E5)),
-              ),
+              Text('Total', style: AppTextStyles.subtitle),
+              Text('$_currencySymbol${_formatPrice(_totalAmount)}', style: AppTextStyles.priceSmall),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildInvoiceRow(String label, String value, {Color? valueColor}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: AppTextStyles.caption),
+        Text(value, style: AppTextStyles.bodyMedium.copyWith(color: valueColor)),
+      ],
     );
   }
 
@@ -1191,8 +875,8 @@ class _PropertyDetailsPageState extends State<PropertyDetailsPage> {
       if (price >= 1000000) return '${(price / 1000000).toStringAsFixed(1)}M';
       return price.toInt().toString();
     }
-    if (price >= 10000000) return '${(price / 10000000).toStringAsFixed(2)} Crore';
-    if (price >= 100000) return '${(price / 100000).toStringAsFixed(2)} Lakh';
+    if (price >= 10000000) return '${(price / 10000000).toStringAsFixed(2)} Cr';
+    if (price >= 100000) return '${(price / 100000).toStringAsFixed(2)} L';
     return price.toInt().toString();
   }
 }
@@ -1245,9 +929,16 @@ class _BookingSummaryModalState extends State<_BookingSummaryModal> {
     'Axis Bank', 'Kotak Mahindra', 'Yes Bank',
   ];
 
+  final List<Map<String, dynamic>> _paymentMethods = [
+    {'key': 'UPI', 'label': 'UPI', 'icon': Icons.qr_code_scanner_rounded},
+    {'key': 'Credit Card', 'label': 'Credit Card', 'icon': Icons.credit_card_rounded},
+    {'key': 'Debit Card', 'label': 'Debit Card', 'icon': Icons.credit_card_outlined},
+    {'key': 'Net Banking', 'label': 'Net Banking', 'icon': Icons.account_balance_rounded},
+  ];
+
   void _handleCardSubmit() {
     if (_cardNumber.length < 16) {
-      setState(() => _cardError = 'Please enter a valid 16-digit card number.');
+      setState(() => _cardError = 'Enter a valid 16-digit card number.');
       return;
     }
     if (!_cardExpiry.contains('/')) {
@@ -1255,7 +946,7 @@ class _BookingSummaryModalState extends State<_BookingSummaryModal> {
       return;
     }
     if (_cardCvv.length < 3) {
-      setState(() => _cardError = 'Invalid security CVV code.');
+      setState(() => _cardError = 'Invalid CVV.');
       return;
     }
     setState(() => _cardError = '');
@@ -1269,914 +960,863 @@ class _BookingSummaryModalState extends State<_BookingSummaryModal> {
     final bc = widget.bookingConfig;
 
     return Container(
-      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final isWide = constraints.maxWidth > 700;
-          return SingleChildScrollView(
-            child: isWide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: _buildSummaryPane(currency, bc),
-                      ),
-                      Container(width: 1.w, color: const Color(0xFFE2E8F0)),
-                      Expanded(
-                        flex: 6,
-                        child: _buildPaymentPane(currency),
-                      ),
-                    ],
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildSummaryPane(currency, bc),
-                      Container(height: 1.w, color: const Color(0xFFE2E8F0)),
-                      _buildPaymentPane(currency),
-                    ],
-                  ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildSummaryPane(String currency, BookingConfig bc) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Step 9: Booking Summary',
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF64748B),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Icon(Icons.close, size: 18.w, color: const Color(0xFF94A3B8)),
-              ),
-            ],
-          ),
-          16.verticalSpace,
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8.r),
-                child: Image.network(
-                  widget.property.image,
-                  width: 56.w,
-                  height: 56.w,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 56.w, height: 56.w,
-                    color: const Color(0xFFF1F5F9),
-                  ),
-                ),
-              ),
-              12.horizontalSpace,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.property.name,
-                      style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      widget.property.address,
-                      style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          16.verticalSpace,
-          Divider(color: const Color(0xFFE2E8F0)),
-          8.verticalSpace,
-          _buildSummaryRow('Reservation Date', bc.date),
-          _buildSummaryRow('Chosen Duration', bc.duration),
-          _buildSummaryRow('Time / Period', bc.timeSlot),
-          8.verticalSpace,
-          Divider(color: const Color(0xFFE2E8F0)),
-          8.verticalSpace,
-          _buildSummaryRow('Space Subtotal', '$currency${_f(bc.subtotal)}'),
-          _buildSummaryRow('Integrated GST (18%)', '$currency${_f(bc.taxes)}'),
-          4.verticalSpace,
-          Divider(color: const Color(0xFFE2E8F0), thickness: 1.5),
-          4.verticalSpace,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Total Payable Amount',
-                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-              ),
-              Text(
-                '$currency${_f(bc.totalAmount)}',
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4F46E5)),
-              ),
-            ],
-          ),
-          16.verticalSpace,
-          Row(
-            children: [
-              Icon(Icons.shield_outlined, size: 14.w, color: const Color(0xFF6366F1)),
-              8.horizontalSpace,
-              Text(
-                'Secure ISO 27001 Gateway',
-                style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentPane(String currency) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Step 10: Select Secure Payment Method',
-            style: TextStyle(
-              fontSize: 11.sp,
-              fontWeight: FontWeight.bold,
-              color: const Color(0xFF94A3B8),
-              letterSpacing: 0.5,
-            ),
-          ),
-          16.verticalSpace,
-          Row(
-            children: [
-              _buildPaymentMethodTab('UPI', Icons.qr_code_2),
-              8.horizontalSpace,
-              _buildPaymentMethodTab('Credit Card', Icons.credit_card),
-              8.horizontalSpace,
-              _buildPaymentMethodTab('Debit Card', Icons.credit_card),
-              8.horizontalSpace,
-              _buildPaymentMethodTab('Net Banking', Icons.account_balance),
-            ],
-          ),
-          16.verticalSpace,
-          if (_selectedMethod == 'UPI') _buildUpiContent(currency),
-          if (_selectedMethod == 'Credit Card' || _selectedMethod == 'Debit Card')
-            _buildCardContent(currency, widget.bookingConfig.totalAmount),
-          if (_selectedMethod == 'Net Banking') _buildNetBankingContent(),
-          16.verticalSpace,
-          Text(
-            'By scheduling, you agree to our corporate lease terms.',
-            style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentMethodTab(String label, IconData icon) {
-    final isSelected = _selectedMethod == label;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            _selectedMethod = label;
-            _cardError = '';
-          });
-        },
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: 10.h),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFFEEF2FF) : Colors.white,
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(
-              color: isSelected ? const Color(0xFF6366F1) : const Color(0xFFE2E8F0),
-            ),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, size: 16.w, color: isSelected ? const Color(0xFF6366F1) : const Color(0xFF94A3B8)),
-              4.verticalSpace,
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 9.sp,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? const Color(0xFF4F46E5) : const Color(0xFF64748B),
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildUpiContent(String currency) {
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.all(16.w),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFE2E8F0), style: BorderStyle.solid),
-          ),
-          child: Column(
-            children: [
-              Text(
-                'Scan BHIM UPI QR Code',
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-              ),
-              12.verticalSpace,
-              Container(
-                padding: EdgeInsets.all(12.w),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Icon(Icons.qr_code, size: 100.w, color: const Color(0xFF1E293B)),
-              ),
-              12.verticalSpace,
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'Official VPA ID: ',
-                      style: TextStyle(fontSize: 10.sp, color: const Color(0xFF64748B)),
-                    ),
-                    TextSpan(
-                      text: 'cospace@okhdfc',
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0F172A),
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        16.verticalSpace,
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => widget.onPaymentSuccess('UPI'),
-            icon: Icon(Icons.check, size: 14.w),
-            label: Text(
-              'Confirm & Simulate BHIM UPI Payment',
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-              elevation: 0,
-            ),
-          ),
-        ),
-        8.verticalSpace,
-        Text(
-          'Clicking above mimics receiving instant call-back validation check.',
-          style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-          textAlign: TextAlign.center,
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCardContent(String currency, double total) {
-    return Form(
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Column(
+      padding: EdgeInsets.all(20.w),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildCardField('Holder Name', 'E.g. Kunal Shah', (v) => _cardHolder = v),
-                12.verticalSpace,
-                _buildCardField('16-Digit Card Number', '4321 8820 9921 1002', (v) {
-                  _cardNumber = v.replaceAll(RegExp(r'\D'), '');
-                }, maxLength: 16, isNumber: true),
-                12.verticalSpace,
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildCardField('Expiry Date', 'MM/YY', (v) => _cardExpiry = v, maxLength: 5),
-                    ),
-                    12.horizontalSpace,
-                    Expanded(
-                      child: _buildCardField('CVV PIN', '***', (v) {
-                        _cardCvv = v.replaceAll(RegExp(r'\D'), '');
-                      }, maxLength: 3, obscure: true, isNumber: true),
-                    ),
-                  ],
+                Text('Complete Payment', style: AppTextStyles.subtitle),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Icon(Icons.close, size: 20.w, color: AppColors.textHint),
                 ),
               ],
             ),
-          ),
-          if (_cardError.isNotEmpty) ...[
-            8.verticalSpace,
-            Container(
-              padding: EdgeInsets.all(10.w),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2),
-                borderRadius: BorderRadius.circular(8.r),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.error_outline, size: 14.w, color: const Color(0xFFE11D48)),
-                  8.horizontalSpace,
-                  Expanded(
-                    child: Text(
-                      _cardError,
-                      style: TextStyle(fontSize: 11.sp, color: const Color(0xFFE11D48)),
+            20.verticalSpace,
+            Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8.r),
+                  child: Image.network(
+                    widget.property.image,
+                    width: 56.w, height: 56.w,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 56.w, height: 56.w,
+                      color: AppColors.divider,
                     ),
+                  ),
+                ),
+                12.horizontalSpace,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.property.name, style: AppTextStyles.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(widget.property.address, style: AppTextStyles.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+                Text('$currency${_f(bc.totalAmount)}', style: AppTextStyles.priceSmall),
+              ],
+            ),
+            20.verticalSpace,
+            Text('Payment Method', style: AppTextStyles.label),
+            12.verticalSpace,
+            Row(
+              children: _paymentMethods.map((m) {
+                final isSelected = _selectedMethod == m['key'];
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedMethod = m['key'] as String),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: EdgeInsets.symmetric(horizontal: 3.w),
+                      padding: EdgeInsets.symmetric(vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : AppColors.background,
+                        borderRadius: BorderRadius.circular(12.r),
+                        border: Border.all(
+                          color: isSelected ? AppColors.primary : AppColors.border,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(m['icon'] as IconData, size: 20.w, color: isSelected ? AppColors.primary : AppColors.textHint),
+                          4.verticalSpace,
+                          Text(
+                            m['label'] as String,
+                            style: AppTextStyles.small.copyWith(
+                              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                              color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+            if (_selectedMethod == 'Credit Card' || _selectedMethod == 'Debit Card') ...[
+              20.verticalSpace,
+              _buildCardForm(),
+            ],
+            if (_selectedMethod == 'UPI') ...[
+              20.verticalSpace,
+              _buildUpiSection(),
+            ],
+            if (_selectedMethod == 'Net Banking') ...[
+              20.verticalSpace,
+              _buildNetBankingSection(),
+            ],
+            20.verticalSpace,
+            SizedBox(
+              width: double.infinity,
+              height: 48.h,
+              child: ElevatedButton(
+                onPressed: () => widget.onPaymentSuccess(_selectedMethod),
+                child: Text('Pay $currency${_f(bc.totalAmount)}', style: AppTextStyles.button),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Card Number', style: AppTextStyles.label),
+        6.verticalSpace,
+        TextField(
+          decoration: _paymentInputDec('1234 5678 9012 3456'),
+          keyboardType: TextInputType.number,
+          maxLength: 16,
+          onChanged: (v) => _cardNumber = v,
+        ),
+        12.verticalSpace,
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Expiry', style: AppTextStyles.label),
+                  6.verticalSpace,
+                  TextField(
+                    decoration: _paymentInputDec('MM/YY'),
+                    onChanged: (v) => _cardExpiry = v,
+                  ),
+                ],
+              ),
+            ),
+            12.horizontalSpace,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('CVV', style: AppTextStyles.label),
+                  6.verticalSpace,
+                  TextField(
+                    decoration: _paymentInputDec('***'),
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    onChanged: (v) => _cardCvv = v,
                   ),
                 ],
               ),
             ),
           ],
-          16.verticalSpace,
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _handleCardSubmit,
-              icon: Icon(Icons.check, size: 14.w),
-              label: Text(
-                'Secure Pay $currency${_f(total)}',
-                style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6366F1),
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                elevation: 0,
-              ),
+        ),
+        if (_cardError.isNotEmpty) ...[
+          8.verticalSpace,
+          Text(_cardError, style: AppTextStyles.small.copyWith(color: AppColors.error)),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildUpiSection() {
+    return Container(
+      padding: EdgeInsets.all(14.w),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.qr_code_rounded, size: 32.w, color: AppColors.primary),
+          12.horizontalSpace,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Scan to Pay', style: AppTextStyles.bodyMedium),
+                Text('Use any UPI app to scan', style: AppTextStyles.caption),
+              ],
             ),
           ),
+          Icon(Icons.arrow_forward_ios, size: 14.w, color: AppColors.textHint),
         ],
       ),
     );
   }
 
-  Widget _buildCardField(String label, String hint, ValueChanged<String> onChanged, {int? maxLength, bool isNumber = false, bool obscure = false}) {
+  Widget _buildNetBankingSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF64748B), letterSpacing: 0.5),
-        ),
-        4.verticalSpace,
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: TextField(
-            onChanged: onChanged,
-            obscureText: obscure,
-            maxLength: maxLength,
-            keyboardType: isNumber ? TextInputType.number : TextInputType.text,
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(fontSize: 11.sp, color: const Color(0xFF94A3B8)),
-              border: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-              isDense: true,
-              counterText: '',
+        Text('Select Bank', style: AppTextStyles.label),
+        8.verticalSpace,
+        DropdownButtonFormField<String>(
+          value: _selectedBank,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AppColors.background,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12.r),
+              borderSide: BorderSide(color: AppColors.border),
             ),
-            style: TextStyle(fontSize: 11.sp, fontFamily: isNumber ? 'monospace' : null),
+            contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
           ),
+          items: _banks.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
+          onChanged: (v) => setState(() => _selectedBank = v!),
         ),
       ],
     );
   }
 
-  Widget _buildNetBankingContent() {
-    return Column(
-      children: [
-        Container(
-          padding: EdgeInsets.all(12.w),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12.r),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Choose Authorized institution',
-                style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.bold, color: const Color(0xFF64748B), letterSpacing: 0.5),
-              ),
-              8.verticalSpace,
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
-                children: _banks.map((bank) {
-                  final isSelected = _selectedBank == bank;
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedBank = bank),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                      decoration: BoxDecoration(
-                        color: isSelected ? const Color(0xFFEEF2FF) : Colors.white,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(
-                          color: isSelected ? const Color(0xFF6366F1) : const Color(0xFFE2E8F0),
-                        ),
-                      ),
-                      child: Text(
-                        bank,
-                        style: TextStyle(
-                          fontSize: 11.sp,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          color: isSelected ? const Color(0xFF4338CA) : const Color(0xFF475569),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-        ),
-        16.verticalSpace,
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton.icon(
-            onPressed: () => widget.onPaymentSuccess('Net Banking'),
-            icon: Icon(Icons.check, size: 14.w),
-            label: Text(
-              'Redirect to $_selectedBank Portal',
-              style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
-              padding: EdgeInsets.symmetric(vertical: 12.h),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-              elevation: 0,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 4.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-          Text(
-            value,
-            style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B)),
-            textAlign: TextAlign.right,
-          ),
-        ],
+  InputDecoration _paymentInputDec(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: AppColors.background,
+      counterText: '',
+      contentPadding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        borderSide: BorderSide(color: AppColors.border),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        borderSide: BorderSide(color: AppColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12.r),
+        borderSide: BorderSide(color: AppColors.primary, width: 1.5),
       ),
     );
   }
 
   String _f(double v) => v.toInt().toString();
 }
+
+
 
 class _BookingConfirmationScreen extends StatelessWidget {
   final Booking booking;
   final Property property;
 
-  const _BookingConfirmationScreen({
-    required this.booking,
-    required this.property,
-  });
+  const _BookingConfirmationScreen({required this.booking, required this.property});
+
+  String get _currencySymbol => property.country == 'USA' ? '\$' : '₹';
 
   @override
   Widget build(BuildContext context) {
-    final isUSD = property.country == 'USA';
-    final currency = isUSD ? '\$' : '₹';
+    final currency = _currencySymbol;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        backgroundColor: AppColors.surface.withValues(alpha: 0.8),
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.transparent,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: const Color(0xFF1E293B)),
-          onPressed: () {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-          },
+          icon: Container(
+            padding: EdgeInsets.all(8.w),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(12.r),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Icon(Icons.arrow_back_rounded, size: 18.w, color: AppColors.textPrimary),
+          ),
+          onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
         ),
+        title: Text('Confirmation', style: AppTextStyles.h4),
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(Responsive.padding(context).w),
-          child: Column(
-            children: [
-              Container(
-                padding: EdgeInsets.all(Responsive.padding(context).w),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
-                  borderRadius: BorderRadius.circular(16.r),
-                  border: Border.all(color: const Color(0xFFD1FAE5)),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 56.w,
-                      height: 56.w,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF10B981),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.check_circle, color: Colors.white, size: 32.w),
-                    ),
-                    12.verticalSpace,
-                    Text(
-                      'Step 11: Booking confirmed successfully!',
-                      style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold, color: const Color(0xFF064E3B)),
-                    ),
-                    8.verticalSpace,
-                    Text(
-                      'Your lease contract has been generated. Property owner ${property.ownerName} has been updated.',
-                      style: TextStyle(fontSize: 12.sp, color: const Color(0xFF047857)),
-                      textAlign: TextAlign.center,
-                    ),
-                    8.verticalSpace,
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(6.r),
-                        border: Border.all(color: const Color(0xFFA7F3D0)),
-                      ),
-                      child: Text(
-                        'Booking ID: ${booking.id}',
-                        style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: const Color(0xFF475569)),
-                      ),
-                    ),
-                  ],
-                ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(20.w),
+        child: Column(
+          children: [
+            // Success banner
+            Container(
+              padding: EdgeInsets.all(20.w),
+              decoration: BoxDecoration(
+                color: AppColors.success.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: AppColors.success.withValues(alpha: 0.15)),
               ),
-              24.verticalSpace,
-              _buildInvoiceReceipt(context, currency),
-              16.verticalSpace,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              child: Column(
                 children: [
-                  OutlinedButton.icon(
-                    onPressed: () {},
-                    icon: Icon(Icons.print, size: 14.w),
-                    label: Text('Print/Download Invoice PDF', style: TextStyle(fontSize: 11.sp)),
-                    style: OutlinedButton.styleFrom(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                      side: BorderSide(color: const Color(0xFFE2E8F0)),
+                  Container(
+                    width: 60.w, height: 60.w,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.success, AppColors.success.withValues(alpha: 0.8)],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.success.withValues(alpha: 0.25),
+                          blurRadius: 20,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
+                    child: Icon(Icons.check_circle_rounded, size: 30.w, color: Colors.white),
                   ),
-                  8.horizontalSpace,
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                    },
-                    icon: Icon(Icons.arrow_forward, size: 14.w),
-                    label: Text('View My Bookings panel', style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6366F1),
-                      foregroundColor: Colors.white,
-                      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                      elevation: 0,
+                  SizedBox(height: 14.h),
+                  Text('Booking Confirmed!', style: AppTextStyles.h3),
+                  SizedBox(height: 6.h),
+                  Text(
+                    'Your lease contract has been generated.',
+                    style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 10.h),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+                    decoration: BoxDecoration(
+                      color: AppColors.surface.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(20.r),
+                      border: Border.all(color: AppColors.success.withValues(alpha: 0.2)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.receipt_long_rounded, size: 14.w, color: AppColors.success),
+                        SizedBox(width: 6.w),
+                        Text(
+                          booking.id,
+                          style: AppTextStyles.mono.copyWith(
+                            fontWeight: FontWeight.w700, fontSize: 10.sp, color: AppColors.success,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+            ),
+            SizedBox(height: 20.h),
 
-  Widget _buildInvoiceReceipt(BuildContext context, String currency) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F172A),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'TAX INVOICE & RECEIPT',
-                      style: TextStyle(
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.bold,
-                        color: const Color(0xFF818CF8),
-                        letterSpacing: 1,
-                      ),
-                    ),
-                    4.verticalSpace,
-                    Text(
-                      'Commercial CoSpace Network',
-                      style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                    Text(
-                      'GST Registration: GSTIN-27AAACC4109D1ZP',
-                      style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-                    ),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      'BOOKING DATE',
-                      style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8)),
-                    ),
-                    Text(
-                      booking.bookingDate,
-                      style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: Colors.white),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(Responsive.padding(context).w),
-            child: Column(
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'BILLED TO (TENANT)',
-                            style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8), letterSpacing: 0.5),
-                          ),
-                          4.verticalSpace,
-                          Text(booking.userName, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
-                          Text(booking.userPhone, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-                          Text(booking.userEmail, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'PROPERTY CHANNEL PARTNER',
-                            style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8), letterSpacing: 0.5),
-                          ),
-                          4.verticalSpace,
-                          Text(property.ownerName, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
-                          Text(property.ownerPhone, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-                          Text('${property.address}, ${property.city}', style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                16.verticalSpace,
-                Container(
-                  padding: EdgeInsets.all(12.w),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(12.r),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+            // Tax Invoice & Receipt card
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.card,
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: AppColors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
                   ),
-                  child: Row(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8.r),
-                        child: Image.network(
-                          property.image,
-                          width: 64.w,
-                          height: 64.w,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            width: 64.w, height: 64.w,
-                            color: const Color(0xFFF1F5F9),
-                          ),
-                        ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  // Invoice header - gradient (matching nav indicator)
+                  Container(
+                    padding: EdgeInsets.all(20.w),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.primary, AppColors.secondary],
                       ),
-                      12.horizontalSpace,
-                      Expanded(
-                        child: Column(
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(property.name, style: TextStyle(fontSize: 12.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
-                            4.verticalSpace,
-                            Wrap(
-                              spacing: 16.w,
-                              runSpacing: 4.h,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                _buildInfoChip(Icons.calendar_today, 'Date: ${booking.date}'),
-                                _buildInfoChip(Icons.access_time, 'Time: ${booking.timeSlot}'),
+                                Row(
+                                  children: [
+                                    Icon(Icons.receipt_long_rounded,
+                                        size: 16.w, color: Colors.white.withValues(alpha: 0.7)),
+                                    SizedBox(width: 6.w),
+                                    Text(
+                                      'TAX INVOICE & RECEIPT',
+                                      style: AppTextStyles.mono.copyWith(
+                                        color: Colors.white.withValues(alpha: 0.7),
+                                        fontSize: 9.sp,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 6.h),
                                 Text(
-                                  'Model: ${booking.duration}',
-                                  style: TextStyle(fontSize: 10.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4F46E5)),
+                                  'VSP CoSpace Network',
+                                  style: AppTextStyles.h4.copyWith(
+                                    color: Colors.white, fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                SizedBox(height: 4.h),
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(6.r),
+                                  ),
+                                  child: Text(
+                                    'GSTIN-27AAACC4109D1ZP',
+                                    style: AppTextStyles.mono.copyWith(
+                                      color: Colors.white.withValues(alpha: 0.6),
+                                      fontSize: 8.sp,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  'BOOKING DATE',
+                                  style: AppTextStyles.mono.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    fontSize: 8.sp,
+                                    letterSpacing: 1,
+                                  ),
+                                ),
+                                SizedBox(height: 4.h),
+                                Text(
+                                  booking.bookingDate,
+                                  style: AppTextStyles.small.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                SizedBox(height: 6.h),
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.success.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(6.r),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Container(
+                                        width: 5.w, height: 5.w,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.success,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                      SizedBox(width: 4.w),
+                                      Text(
+                                        'PAID',
+                                        style: AppTextStyles.mono.copyWith(
+                                          color: AppColors.success,
+                                          fontSize: 8.sp,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                16.verticalSpace,
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWide = constraints.maxWidth > 500;
-                    return isWide
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                  // Body
+                  Padding(
+                    padding: EdgeInsets.all(20.w),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Billed To vs Property Channel Partner
+                        Container(
+                          padding: EdgeInsets.all(14.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(14.r),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Column(
                             children: [
-                              _buildQrSection(),
-                              const Spacer(),
-                              SizedBox(
-                                width: 200.w,
-                                child: _buildLedgerSection(currency),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: _detailColumn(
+                                      'Billed To (Tenant)',
+                                      [
+                                        _detailRow(booking.userName, isName: true),
+                                        _detailRow(booking.userPhone),
+                                        _detailRow(booking.userEmail),
+                                        _detailRow('Org: Business Workspace Partner', isSecondary: true),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: _detailColumn(
+                                      'Property Channel Partner',
+                                      [
+                                        _detailRow('Operator: ${property.ownerName}', isName: true),
+                                        _detailRow('Direct: ${property.ownerPhone}'),
+                                        _detailRow('${property.address}, ${property.city}'),
+                                      ],
+                                    ),
+                                  ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  
+                        SizedBox(height: 16.h),
+
+                        // Space Reserved
+                        Text(
+                          'SPACE RESERVED',
+                          style: AppTextStyles.mono.copyWith(
+                            color: AppColors.textTertiary,
+                            fontSize: 9.sp,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                        SizedBox(height: 10.h),
+                        Container(
+                          padding: EdgeInsets.all(14.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.background,
+                            borderRadius: BorderRadius.circular(14.r),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12.r),
+                                child: CachedNetworkImage(
+                                  imageUrl: property.image,
+                                  width: 60.w, height: 60.w,
+                                  fit: BoxFit.cover,
+                                  errorWidget: (_, __, ___) => Container(
+                                    color: AppColors.divider,
+                                    child: Icon(Icons.business, size: 24.w, color: AppColors.textHint),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 14.w),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(property.name,
+                                        style: AppTextStyles.bodyMedium.copyWith(
+                                            fontWeight: FontWeight.w600)),
+                                    SizedBox(height: 6.h),
+                                    Wrap(
+                                      spacing: 16.w,
+                                      runSpacing: 6.h,
+                                      children: [
+                                        _descBadge(Icons.calendar_month_rounded, booking.date),
+                                        _descBadge(Icons.access_time_rounded, booking.timeSlot),
+                                        _descBadge(Icons.timer_outlined, booking.duration,
+                                            color: AppColors.primary),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
-                          )
-                        : Column(
+                          ),
+                        ),
+
+                        SizedBox(height: 16.h),
+
+                        // QR Code + Financial Ledger
+                        IntrinsicHeight(
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _buildQrSection(),
-                              12.verticalSpace,
-                              _buildLedgerSection(currency),
+                              // QR Code (narrow)
+                              Expanded(
+                                flex: 5,
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  child: Container(
+                                    padding: EdgeInsets.all(12.w),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.background,
+                                      border: Border.all(color: AppColors.border),
+                                    ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        width: 56.w, height: 56.w,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(10.r),
+                                          border: Border.all(color: AppColors.border),
+                                        ),
+                                        child: Center(
+                                          child: Icon(Icons.qr_code_rounded,
+                                              size: 40.w, color: AppColors.textPrimary),
+                                        ),
+                                      ),
+                                      SizedBox(height: 6.h),
+                                      Text(
+                                        'QR Code',
+                                        style: AppTextStyles.captionBold.copyWith(
+                                          color: AppColors.textTertiary,
+                                          fontSize: 8.sp,
+                                          letterSpacing: 1,
+                                        ),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      Text(
+                                        'Show at reception',
+                                        style: AppTextStyles.small.copyWith(
+                                            fontSize: 8.sp, color: AppColors.textSecondary),
+                                      ),
+                                      SizedBox(height: 2.h),
+                                      Text(
+                                        booking.qrCodeValue,
+                                        style: AppTextStyles.mono.copyWith(
+                                            fontSize: 7.sp, color: AppColors.primary),
+                                        textAlign: TextAlign.center,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 12.w),
+                            // Financial Ledger (wider)
+                            Expanded(
+                              flex: 7,
+                              child: Container(
+                                padding: EdgeInsets.all(14.w),
+                                decoration: BoxDecoration(
+                                  color: AppColors.background,
+                                  borderRadius: BorderRadius.circular(14.r),
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'PAYMENT SUMMARY',
+                                      style: AppTextStyles.mono.copyWith(
+                                        color: AppColors.textTertiary,
+                                        fontSize: 8.sp,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                    SizedBox(height: 10.h),
+                                    _ledgerRow('Subtotal', '$currency${booking.subtotal.toInt()}'),
+                                    SizedBox(height: 6.h),
+                                    _ledgerRow('GST (18%)', '$currency${booking.taxes.toInt()}'),
+                                    SizedBox(height: 6.h),
+                                    _ledgerRow('Processing', 'FREE',
+                                        valueColor: AppColors.success),
+                                    Divider(height: 14, color: AppColors.divider),
+                                    _ledgerRow(
+                                      'Total Paid',
+                                      '$currency${booking.totalAmount.toInt()}',
+                                      isBold: true,
+                                      valueSize: 16,
+                                      valueColor: AppColors.primary,
+                                    ),
+                                    SizedBox(height: 6.h),
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                          horizontal: 8.w, vertical: 4.h),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.success.withValues(alpha: 0.08),
+                                        borderRadius: BorderRadius.circular(6.r),
+                                      ),
+                                      child: Text(
+                                        'PAID via ${booking.paymentMethod.name.toUpperCase()}',
+                                        style: AppTextStyles.mono.copyWith(
+                                            color: AppColors.success,
+                                            fontSize: 7.sp,
+                                            fontWeight: FontWeight.w700,
+                                            letterSpacing: 0.5),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      ],
+                    ),
+                  ),
+
+                  // Footer
+                  Container(
+                    padding: EdgeInsets.symmetric(vertical: 14.h),
+                    decoration: BoxDecoration(
+                      border: Border(top: BorderSide(color: AppColors.border)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.verified_rounded,
+                            size: 12.w, color: AppColors.textTertiary),
+                        SizedBox(width: 6.w),
+                        Text(
+                          'VSP CoSpace Portal  •  Auto-generated ledger receipt',
+                          style: AppTextStyles.small.copyWith(
+                            fontSize: 9.sp, color: AppColors.textTertiary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 24.h),
+
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Row(
+                            children: [
+                              Icon(Icons.check_circle_rounded, size: 16.w, color: Colors.white),
+                              SizedBox(width: 8.w),
+                              Text('Invoice PDF downloaded: ${booking.id}',
+                                  style: AppTextStyles.small.copyWith(color: Colors.white)),
                             ],
-                          );
-                  },
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12.r)),
+                          backgroundColor: AppColors.textPrimary,
+                        ),
+                      );
+                    },
+                    icon: Icon(Icons.download_rounded, size: 18.w),
+                    label: Text('Download',
+                        style: AppTextStyles.buttonSmall.copyWith(color: AppColors.textSecondary)),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14.r)),
+                      side: BorderSide(color: AppColors.border),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton.icon(
+                    onPressed: () =>
+                        Navigator.of(context).popUntil((route) => route.isFirst),
+                    icon: Icon(Icons.arrow_forward_rounded, size: 18.w),
+                    label: Text('View My Bookings',
+                        style: AppTextStyles.buttonSmall),
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 14.h),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14.r)),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-          Container(
-            padding: EdgeInsets.all(12.w),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(16.r)),
-              border: Border(top: BorderSide(color: const Color(0xFFF1F5F9))),
-            ),
-            child: Center(
-              child: Text(
-                '© Commercial CoSpace Portal • Generated securely via automatic ledger.',
-                style: TextStyle(fontSize: 10.sp, color: const Color(0xFF94A3B8)),
-              ),
-            ),
-          ),
-        ],
+            SizedBox(height: 24.h),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildQrSection() {
+  Widget _detailColumn(String title, List<Widget> rows) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTextStyles.mono.copyWith(
+            color: AppColors.textTertiary,
+            fontSize: 8.sp,
+            letterSpacing: 1,
+          ),
+        ),
+        SizedBox(height: 8.h),
+        ...rows,
+      ],
+    );
+  }
+
+  Widget _detailRow(String text, {bool isName = false, bool isSecondary = false}) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 2.h),
+      child: Text(
+        text,
+        style: isName
+            ? AppTextStyles.bodyMedium.copyWith(fontWeight: FontWeight.w700)
+            : isSecondary
+                ? AppTextStyles.small.copyWith(fontSize: 9.sp, color: AppColors.textTertiary)
+                : AppTextStyles.small,
+      ),
+    );
+  }
+
+  Widget _descBadge(IconData icon, String text, {Color? color}) {
     return Container(
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: const Color(0xFFE2E8F0), style: BorderStyle.solid),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(6.r),
+        border: Border.all(color: AppColors.borderLight),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: EdgeInsets.all(8.w),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
-            ),
-            child: Icon(Icons.qr_code, size: 72.w, color: const Color(0xFF1E293B)),
-          ),
-          12.horizontalSpace,
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'QR Code Receipt',
-                style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF94A3B8), letterSpacing: 0.5),
-              ),
-              4.verticalSpace,
-              Text(
-                'Present this scanned QR Code\nat workspace reception desk.',
-                style: TextStyle(fontSize: 10.sp, color: const Color(0xFF64748B)),
-              ),
-              4.verticalSpace,
-              Text(
-                booking.qrCodeValue,
-                style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4F46E5)),
-              ),
-            ],
-          ),
+          Icon(icon, size: 10.w, color: color ?? AppColors.textTertiary),
+          SizedBox(width: 4.w),
+          Text(text,
+              style: AppTextStyles.small.copyWith(
+                fontSize: 8.sp, color: color ?? AppColors.textSecondary,
+              )),
         ],
       ),
     );
   }
 
-  Widget _buildLedgerSection(String currency) {
-    return Column(
-      children: [
-        _buildLedgerRow('Lease Subtotal', '$currency${_f(booking.subtotal)}'),
-        _buildLedgerRow('GST (18% Integrated)', '$currency${_f(booking.taxes)}'),
-        _buildLedgerRow('Processing fee', 'FREE'),
-        Divider(color: const Color(0xFFF1F5F9)),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text('Amount Paid', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: const Color(0xFF1E293B))),
-            Text(
-              '$currency${_f(booking.totalAmount)}',
-              style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold, color: const Color(0xFF4F46E5)),
-            ),
-          ],
-        ),
-        4.verticalSpace,
-        Text(
-          '● Transaction Status: PAID (${booking.paymentMethod.name})',
-          style: TextStyle(fontSize: 9.sp, fontWeight: FontWeight.bold, color: const Color(0xFF059669)),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildInfoChip(IconData icon, String text) {
+  Widget _ledgerRow(String label, String value,
+      {bool isBold = false, double valueSize = 11.0, Color? valueColor}) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Icon(icon, size: 11.w, color: const Color(0xFF94A3B8)),
-        4.horizontalSpace,
-        Text(text, style: TextStyle(fontSize: 10.sp, color: const Color(0xFF64748B))),
+        Text(label,
+            style: AppTextStyles.small.copyWith(
+                fontSize: 10.sp,
+                color: AppColors.textTertiary,
+                fontWeight: isBold ? FontWeight.w600 : FontWeight.w400)),
+        Text(value,
+            style: AppTextStyles.small.copyWith(
+                fontSize: valueSize.sp,
+                fontWeight: isBold ? FontWeight.w700 : FontWeight.w600,
+                color: valueColor ?? AppColors.textPrimary)),
       ],
     );
   }
-
-  Widget _buildLedgerRow(String label, String value) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 3.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: TextStyle(fontSize: 11.sp, color: const Color(0xFF64748B))),
-          Text(value, style: TextStyle(fontSize: 11.sp, fontWeight: FontWeight.bold, color: value == 'FREE' ? const Color(0xFF059669) : const Color(0xFF1E293B))),
-        ],
-      ),
-    );
-  }
-
-  String _f(double v) => v.toInt().toString();
 }
+
