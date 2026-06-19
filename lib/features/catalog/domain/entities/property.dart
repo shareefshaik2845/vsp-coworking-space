@@ -30,6 +30,7 @@ class Property extends Equatable {
   final String? documentUrl;
   final String? videoUrl;
   final int reviewsCount;
+  final bool isBooked;
 
   const Property({
     required this.id,
@@ -60,6 +61,7 @@ class Property extends Equatable {
     this.documentUrl,
     this.videoUrl,
     this.reviewsCount = 0,
+    this.isBooked = false,
   });
 
   Property copyWith({
@@ -91,6 +93,7 @@ class Property extends Equatable {
     String? documentUrl,
     String? videoUrl,
     int? reviewsCount,
+    bool? isBooked,
   }) {
     return Property(
       id: id ?? this.id,
@@ -121,6 +124,7 @@ class Property extends Equatable {
       documentUrl: documentUrl ?? this.documentUrl,
       videoUrl: videoUrl ?? this.videoUrl,
       reviewsCount: reviewsCount ?? this.reviewsCount,
+      isBooked: isBooked ?? this.isBooked,
     );
   }
 
@@ -130,6 +134,6 @@ class Property extends Equatable {
     seatingCapacity, price, rentalDurations, rating, image, images,
     description, amenities, isVerified, isFeatured, isPremium,
     ownerName, ownerEmail, ownerPhone, ownerId, createdAt,
-    documentUrl, videoUrl, reviewsCount,
+    documentUrl, videoUrl, reviewsCount, isBooked,
   ];
 }

@@ -4,6 +4,7 @@ import '../../domain/entities/inquiry.dart';
 import '../../domain/repositories/catalog_repository.dart';
 import '../datasources/mock_properties.dart';
 import '../datasources/mock_inquiries.dart';
+import '../../../booking/domain/entities/booking.dart';
 
 class MockCatalogRepository implements CatalogRepository {
   final List<Property> _properties = List.from(MockProperties.properties);
@@ -11,6 +12,22 @@ class MockCatalogRepository implements CatalogRepository {
   final List<String> _favorites = ['c1', 'c2'];
   final List<Property> _compared = [];
   final ValueNotifier<int> _notifier = ValueNotifier(0);
+
+  static final Set<String> _bookedPropertyIds = () {
+    final mockBookings = [
+      Booking(
+        id: 'BKG001', propertyId: 'c1', propertyName: '', propertyImage: '',
+        propertyAddress: '', userId: '', userName: '', userPhone: '', userEmail: '',
+        date: '', timeSlot: '', duration: '', quantity: 0, subtotal: 0, taxes: 0,
+        totalAmount: 0, status: BookingStatus.accepted, paymentMethod: PaymentMethod.upi,
+        paymentStatus: PaymentStatus.paid, bookingDate: '', qrCodeValue: '',
+      ),
+    ];
+    return mockBookings
+        .where((b) => b.status == BookingStatus.accepted)
+        .map((b) => b.propertyId)
+        .toSet();
+  }();
 
   @override
   List<Property> getProperties() => List.unmodifiable(_properties);
@@ -115,21 +132,28 @@ class MockCatalogRepository implements CatalogRepository {
       ).toList();
     }
 
+    // Apply isBooked status
+    results = results.map((p) =>
+      p.copyWith(isBooked: _bookedPropertyIds.contains(p.id))
+    ).toList();
+
     return results;
   }
 
   @override
   Property addProperty(Property property) {
-    _properties.insert(0, property);
+    final p = property.copyWith(isBooked: _bookedPropertyIds.contains(property.id));
+    _properties.insert(0, p);
     _notify();
-    return property;
+    return p;
   }
 
   @override
   Property updateProperty(Property property) {
     final index = _properties.indexWhere((p) => p.id == property.id);
     if (index != -1) {
-      _properties[index] = property;
+      final p = property.copyWith(isBooked: _bookedPropertyIds.contains(property.id));
+      _properties[index] = p;
       _notify();
     }
     return property;

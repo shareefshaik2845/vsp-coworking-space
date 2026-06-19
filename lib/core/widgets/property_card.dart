@@ -9,6 +9,7 @@ class PropertyCard extends StatelessWidget {
   final Property property;
   final bool isFavorite;
   final bool isCompared;
+  final bool isOwnListing;
   final VoidCallback onTap;
   final VoidCallback onFavoriteToggle;
   final VoidCallback onCompareToggle;
@@ -18,6 +19,7 @@ class PropertyCard extends StatelessWidget {
     required this.property,
     required this.isFavorite,
     required this.isCompared,
+    this.isOwnListing = false,
     required this.onTap,
     required this.onFavoriteToggle,
     required this.onCompareToggle,
@@ -74,13 +76,23 @@ class PropertyCard extends StatelessWidget {
                     Positioned(
                       top: 8.h,
                       left: 8.w,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          if (property.isBooked)
+                            _buildBadge('Booked', const Color(0xFFE11D48)),
                           if (property.isVerified)
-                            _buildBadge('Verified', AppColors.success),
+                            Padding(
+                              padding: EdgeInsets.only(top: property.isBooked ? 4.h : 0),
+                              child: _buildBadge('Verified', AppColors.success),
+                            ),
                           if (property.isPremium) ...[
-                            SizedBox(width: 4.w),
+                            SizedBox(height: 4.h),
                             _buildBadge('Premium', AppColors.accent),
+                          ],
+                          if (isOwnListing) ...[
+                            SizedBox(height: 4.h),
+                            _buildBadge('My Listing', const Color(0xFF4F46E5)),
                           ],
                         ],
                       ),

@@ -8,6 +8,7 @@ import '../../../../core/widgets/search_widget.dart';
 import '../../../../core/widgets/property_card.dart';
 import '../../../../core/widgets/shimmer_loader.dart';
 import '../../../../core/utils/location_utils.dart';
+import '../../../../features/authentication/presentation/bloc/auth_bloc.dart';
 import '../../domain/entities/property.dart';
 import '../bloc/catalog_bloc.dart';
 import '../widgets/comparison_bar.dart';
@@ -655,6 +656,7 @@ class _CatalogPageState extends State<CatalogPage> {
   }
 
   Widget _buildPropertyGrid(CatalogState state) {
+    final userId = context.watch<AuthBloc>().state.user?.id;
     return LayoutBuilder(
       builder: (context, constraints) {
         final crossAxisCount = constraints.maxWidth > 900 ? 4
@@ -683,6 +685,7 @@ class _CatalogPageState extends State<CatalogPage> {
               property: property,
               isFavorite: isFavorite,
               isCompared: isCompared,
+              isOwnListing: userId != null && property.ownerId == userId,
               onTap: () => _showPropertyDetails(context, property),
               onFavoriteToggle: () {
                 context.read<CatalogBloc>().add(CatalogToggleFavorite(
