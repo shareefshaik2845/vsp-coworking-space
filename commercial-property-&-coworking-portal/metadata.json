@@ -1,0 +1,6 @@
+{
+  "name": "VSP Coworking Space",
+  "description": "VSP Coworking Space: Real Estate and Commercial Property platform for buying, selling, commercial renting, and coworking space booking, including interactive Super Admin and User dashboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
